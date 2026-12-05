@@ -317,38 +317,59 @@ const jsonLd = {
         <a class="link-arrow" href="/contact?type=commission" data-reveal>Discuss a commission</a>
       </div>
 
-      <ol class="practice__list" role="list">
-        {
-          services.map((s, i) => (
-            <li class="practice__item" data-reveal style={`--delay:${i * 0.1}s`}>
-              <a href={`/services#${s.id}`} class="practice__link">
-                <span class="practice__top">
+      <div class="practice__grid" data-practice>
+        <div class="practice__visual" aria-hidden="true">
+          {
+            services.map((s, i) => (
+              <div class:list={['practice__pic', i === 0 && 'is-active']} data-pic={s.id}>
+                <Image
+                  src={practiceImages[s.id].src}
+                  alt=""
+                  widths={[480, 720, 960]}
+                  sizes="(min-width: 56em) 36vw, 0px"
+                  loading="lazy"
+                  decoding="async"
+                  quality={70}
+                />
+                <span class="practice__pic-cap">{practiceImages[s.id].caption}</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <ol class="practice__rows" role="list">
+          {
+            services.map((s, i) => (
+              <li data-reveal style={`--delay:${i * 0.08}s`}>
+                <a href={`/services#${s.id}`} class:list={['practice__row', i === 0 && 'is-active']} data-target={s.id}>
+                  <span class="practice__thumb" aria-hidden="true">
+                    <Image
+                      src={practiceImages[s.id].src}
+                      alt=""
+                      widths={[160, 240]}
+                      sizes="5rem"
+                      loading="lazy"
+                      decoding="async"
+                      quality={65}
+                    />
+                  </span>
                   <span class="num">{pad(i + 1)}</span>
+                  <span class="practice__main">
+                    <span class="practice__title">{s.short}</span>
+                    <span class="practice__text">{s.summary}</span>
+                  </span>
+                  <span class="practice__price">
+                    <span class="practice__from">From</span> {s.from}
+                  </span>
                   <span class="practice__arrow" aria-hidden="true">
                     ↗
                   </span>
-                </span>
-                <span class="practice__img">
-                  <Image
-                    src={practiceImages[s.id].src}
-                    alt=""
-                    widths={[400, 600, 800]}
-                    sizes="(min-width: 56em) 30vw, 100vw"
-                    loading="lazy"
-                    decoding="async"
-                    quality={68}
-                  />
-                </span>
-                <span class="practice__head">
-                  <span class="practice__title">{s.short}</span>
-                  <span class="practice__price">From {s.from}</span>
-                </span>
-                <span class="practice__text">{s.summary}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -373,28 +394,25 @@ const jsonLd = {
         {
           site.books.map((b, i) => (
             <article class="book" data-reveal style={`--delay:${i * 0.12}s`}>
-              <a class="book__link" href={b.url} target="_blank" rel="noopener">
-                <span class="book__stage">
-                  <Image
-                    src={bookCovers[b.title]}
-                    alt={`Cover of ${b.title}`}
-                    widths={[320, 480, 640]}
-                    sizes="(min-width: 56em) 22vw, 60vw"
-                    loading="lazy"
-                    decoding="async"
-                    quality={72}
-                    class="book__cover"
-                  />
-                </span>
-                <span class="book__meta">
-                  <span class="num">{b.year}</span>
-                  <span class="book__title">{b.title}</span>
-                  <span class="book__buy">
-                    Buy on Amazon <span aria-hidden="true">↗</span>
-                    <span class="visually-hidden"> (opens in a new tab)</span>
-                  </span>
-                </span>
-              </a>
+              <div class="book__cover">
+                <Image
+                  src={bookCovers[b.title]}
+                  alt={`Cover of ${b.title} by Phillip Andrew Lehans`}
+                  widths={[240, 360, 480]}
+                  sizes="(min-width: 56em) 13rem, 40vw"
+                  loading="lazy"
+                  decoding="async"
+                  quality={74}
+                />
+              </div>
+              <div class="book__body">
+                <p class="book__year">{b.year}</p>
+                <h3 class="book__title">{b.title}</h3>
+                <p class="book__blurb">{b.blurb}</p>
+                <a class="link-arrow" href={b.url} target="_blank" rel="noopener">
+                  Buy on Amazon<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </div>
             </article>
           ))
         }
@@ -417,12 +435,11 @@ const jsonLd = {
                 <Image
                   src={w.src}
                   alt={n === 1 ? '' : w.alt}
-                  height={420}
-                  widths={[300, 480, 640]}
-                  sizes={`${Math.round((26 * w.src.width) / w.src.height)}vh`}
+                  widths={[320, 480, 640, 800]}
+                  sizes={`${Math.round((13 * w.src.width) / w.src.height)}vw`}
                   loading="lazy"
                   decoding="async"
-                  quality={62}
+                  quality={70}
                 />
               </li>
             ))}
@@ -1032,95 +1049,201 @@ const jsonLd = {
   .practice .link-arrow {
     color: var(--on-dark);
   }
-  .practice__list {
+  .practice__grid {
     display: grid;
+    gap: var(--space-l);
+  }
+  .practice__visual {
+    display: none;
+  }
+  .practice__rows {
     list-style: none;
     padding: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
-  .practice__link {
+  .practice__row {
+    position: relative;
     display: grid;
-    gap: var(--space-s);
-    height: 100%;
-    padding: var(--space-m) 0 var(--space-l);
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'thumb main arrow'
+      'thumb price arrow';
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+    padding: var(--space-m) 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     text-decoration: none;
+    isolation: isolate;
   }
-  .practice__top {
-    display: flex;
-    justify-content: space-between;
-    color: var(--dark-soft);
+  .practice__row .num {
+    display: none;
   }
-  .practice__arrow {
-    font-size: 1.2rem;
-    transition: transform 0.5s var(--ease-out);
-  }
-  .practice__link:hover .practice__arrow {
-    transform: rotate(45deg);
-    color: var(--on-dark);
-  }
-  .practice__img {
-    display: block;
+  .practice__thumb {
+    grid-area: thumb;
+    width: 5rem;
     overflow: hidden;
   }
-  .practice__img :global(img) {
+  .practice__thumb :global(img) {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    filter: grayscale(0.35);
-    transition:
-      transform 1.4s var(--ease-out),
-      filter 0.8s var(--ease);
   }
-  .practice__link:hover .practice__img :global(img) {
-    transform: scale(1.05);
-    filter: none;
-  }
-  .practice__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    margin-top: 0.5rem;
+  .practice__main {
+    grid-area: main;
+    display: grid;
+    gap: 0.35rem;
   }
   .practice__title {
     font-family: var(--font-display);
-    font-size: var(--step-2);
+    font-size: var(--step-3);
     font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    transition:
+      transform 0.6s var(--ease-out),
+      color 0.4s var(--ease);
   }
-  .practice__price {
-    flex: 0 0 auto;
+  .practice__text {
+    max-width: 26rem;
     font-size: var(--step--1);
     color: var(--dark-soft);
   }
-  .practice__text {
-    color: var(--dark-soft);
-    max-width: 26rem;
+  .practice__price {
+    grid-area: price;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-1);
   }
-  @media (min-width: 56em) {
-    .practice__list {
-      grid-template-columns: repeat(3, 1fr);
+  .practice__from {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dark-soft);
+    margin-right: 0.35rem;
+  }
+  .practice__arrow {
+    grid-area: arrow;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    font-size: 1.1rem;
+    transition:
+      transform 0.6s var(--ease-out),
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+  /* A navy band fills the row from the left on hover */
+  .practice__row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.7s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .practice__row:hover::before,
+    .practice__row.is-active::before {
+      transform: scaleX(1);
     }
-    .practice__item + .practice__item .practice__link {
-      border-left: 1px solid rgba(255, 255, 255, 0.16);
+    .practice__row:hover .practice__title,
+    .practice__row.is-active .practice__title {
+      transform: translateX(0.75rem);
     }
-    .practice__link {
-      padding-inline: var(--space-m);
+    .practice__row:hover .practice__arrow,
+    .practice__row.is-active .practice__arrow {
+      background: var(--white);
+      border-color: var(--white);
+      color: var(--accent);
+      transform: rotate(45deg);
     }
-    .practice__item:first-child .practice__link {
-      padding-left: 0;
-    }
-    .practice__item:last-child .practice__link {
-      padding-right: 0;
-    }
-    .practice__item:nth-child(2) {
-      margin-top: var(--space-xl);
-    }
+  }
+  .practice__row:focus-visible::before {
+    transform: scaleX(1);
   }
   @media (max-width: 55.99em) {
-    .practice__item + .practice__item {
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    .practice__title {
+      font-size: var(--step-2);
+    }
+    .practice__arrow {
+      width: 2.5rem;
+    }
+    .practice__row {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (min-width: 56em) {
+    .practice__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-xl);
+      align-items: stretch;
+    }
+    .practice__visual {
+      position: relative;
+      display: block;
+      min-height: 26rem;
+      overflow: hidden;
+      background: #161616;
+    }
+    .practice__pic {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.7s var(--ease);
+    }
+    .practice__pic :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.08);
+      transition: transform 1.6s var(--ease-out);
+    }
+    .practice__pic.is-active {
+      opacity: 1;
+    }
+    .practice__pic.is-active :global(img) {
+      transform: none;
+    }
+    .practice__pic-cap {
+      position: absolute;
+      left: 1rem;
+      bottom: 1rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius);
+      background: rgba(10, 10, 10, 0.6);
+      backdrop-filter: blur(6px);
+      font-size: var(--step--2);
+      letter-spacing: 0.04em;
+    }
+    .practice__thumb {
+      display: none;
+    }
+    .practice__row {
+      grid-template-columns: 3rem 1fr auto auto;
+      grid-template-areas: 'num main price arrow';
+      gap: 1.5rem;
+      padding: var(--space-l) 1.25rem;
+    }
+    .practice__row .num {
+      display: block;
+      grid-area: num;
+      align-self: start;
+      padding-top: 0.6rem;
+      color: var(--dark-soft);
+    }
+    .practice__rows {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
     }
   }
 
@@ -1133,65 +1256,55 @@ const jsonLd = {
     display: grid;
     gap: var(--space-m);
   }
-  @media (min-width: 48em) {
+  @media (min-width: 64em) {
     .books {
       grid-template-columns: 1fr 1fr;
     }
   }
-  .book__link {
+  .book {
     display: grid;
-    gap: var(--space-m);
-    text-decoration: none;
-  }
-  .book__stage {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 5 / 4;
-    padding: 10%;
+    grid-template-columns: minmax(6.5rem, 34%) 1fr;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: center;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
     background: var(--bg-alt);
-    overflow: hidden;
   }
-  .book__stage :global(.book__cover) {
-    width: auto;
-    max-height: 100%;
+  .book__cover :global(img) {
+    width: 100%;
+    max-width: 13rem;
     box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.1),
-      0 24px 48px -12px rgba(0, 31, 91, 0.35);
-    transform: rotate(-3deg);
-    transition: transform 1s var(--ease-out);
+      0 1px 2px rgba(0, 0, 0, 0.12),
+      0 22px 40px -16px rgba(0, 31, 91, 0.45);
+    transform: rotate(-2.5deg);
+    transition: transform 0.9s var(--ease-out);
   }
-  .book:nth-child(2) .book__stage :global(.book__cover) {
-    transform: rotate(3deg);
+  .book:nth-child(2) .book__cover :global(img) {
+    transform: rotate(2.5deg);
   }
-  .book__link:hover .book__stage :global(.book__cover) {
-    transform: rotate(0) scale(1.04) translateY(-2%);
+  .book:hover .book__cover :global(img) {
+    transform: rotate(0) translateY(-4px) scale(1.03);
   }
-  .book__meta {
+  .book__body {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: baseline;
-    gap: 1rem;
-    padding-bottom: var(--space-s);
-    border-bottom: 1px solid var(--line);
+    gap: 0.7rem;
+    justify-items: start;
   }
-  .book__meta .num {
+  .book__year {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-1);
     color: var(--accent);
-  }
-  .book__title {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 500;
-    letter-spacing: -0.035em;
     line-height: 1;
   }
-  .book__buy {
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+  .book__title {
+    font-size: var(--step-2);
+    letter-spacing: -0.035em;
   }
-  .book__link:hover .book__title {
-    color: var(--accent);
+  .book__blurb {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 30rem;
   }
 
   /* ---------- Reel ---------- */
@@ -1206,6 +1319,8 @@ const jsonLd = {
     flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line);
   }
   .reel__head .eyebrow {
     margin: 0;
@@ -1224,17 +1339,17 @@ const jsonLd = {
   .reel__list {
     display: flex;
     flex-shrink: 0;
-    gap: var(--space-s);
-    padding: 0 var(--space-s) 0 0;
+    gap: 0.75rem;
+    padding: 0 0.75rem 0 0;
     list-style: none;
   }
   .reel__list :global(img) {
-    height: clamp(14rem, 26vh, 22rem);
+    height: clamp(9rem, 13vw, 14rem);
     width: auto;
   }
   @media (prefers-reduced-motion: no-preference) {
     .reel__track {
-      animation: marquee 70s linear infinite;
+      animation: marquee 60s linear infinite;
     }
     .reel:hover .reel__track {
       animation-play-state: paused;
@@ -1247,3 +1362,20 @@ const jsonLd = {
     }
   }
 </style>
+
+<script>
+  // Practice: the photo panel follows whichever service row is hovered or focused.
+  const practice = document.querySelector<HTMLElement>('[data-practice]');
+  if (practice) {
+    const rows = [...practice.querySelectorAll<HTMLElement>('[data-target]')];
+    const pics = [...practice.querySelectorAll<HTMLElement>('[data-pic]')];
+    const activate = (id: string) => {
+      pics.forEach((p) => p.classList.toggle('is-active', p.dataset.pic === id));
+      rows.forEach((r) => r.classList.toggle('is-active', r.dataset.target === id));
+    };
+    rows.forEach((r) => {
+      r.addEventListener('mouseenter', () => activate(r.dataset.target!));
+      r.addEventListener('focus', () => activate(r.dataset.target!));
+    });
+  }
+</script>
