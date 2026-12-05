@@ -6,157 +6,194 @@ import { site } from '../data/site';
 
 import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
 import atWork from '../assets/images/about/phillip-lehans-at-work.jpg';
-import gallery from '../assets/images/about/gallery-exhibition.jpg';
+import theseHamptons from '../assets/images/art-books/these-hamptons-book-cover.jpg';
+import villageBeaches from '../assets/images/art-books/village-beaches-book-cover.jpg';
 
-const exhibitions = [
-  { venue: 'Massachusetts State House', note: 'State collection program.' },
-  { venue: 'Worcester Art Museum', note: 'Group exhibition of contemporary Massachusetts fine art photography.' },
-  { venue: 'Guild Hall, East Hampton', note: 'Large-format prints shown alongside editorial documentary work.' },
-];
+const bookCovers = { 'These Hamptons': theseHamptons, 'Village Beaches': villageBeaches } as const;
+const roman = ['I', 'II', 'III'];
 ---
 
 <BaseLayout
   title="About"
-  description="Boston-born, New York-based photographer, artist, author and art advisor Phillip Lehans. Published in Vogue, Vanity Fair and The New York Times; exhibited at Guild Hall and the Worcester Art Museum."
+  description="Phillip Lehans is an artist, photographer, and cinematographer with a background in portraiture, fine art, and photojournalism. Author of Village Beaches and These Hamptons."
   image={portrait}
   imageAlt="Black and white portrait of Phillip Lehans"
   type="profile"
 >
   <!-- Hero -->
-  <section class="about-hero container">
-    <div class="about-hero__meta" data-reveal>
-      <span>About</span>
-      <span>Boston-born · New York-based</span>
-    </div>
-    <div class="about-hero__grid">
-      <h1 class="about-hero__title" data-reveal="lines">
-        <span class="line"><span>A photographer</span></span>
-        <span class="line"><span>who still</span></span>
-        <span class="line"><span>believes in</span></span>
-        <span class="line"><span><em>looking.</em></span></span>
-      </h1>
-      <figure class="about-hero__portrait">
+  <section class="ab-hero container">
+    <p class="eyebrow" data-reveal>About</p>
+    <h1 class="ab-hero__title" data-reveal="lines">
+      <span class="line"><span>A photographer who</span></span>
+      <span class="line"><span>still believes in <em>looking.</em></span></span>
+    </h1>
+
+    <div class="ab-hero__grid">
+      <figure class="ab-hero__portrait" data-reveal="image">
         <Image
           src={portrait}
           alt="Black and white portrait of Phillip Lehans, arms folded, in a light long-sleeved top, photographed outdoors against dark foliage."
           widths={[480, 720, 960, 1280]}
-          sizes="(min-width: 56em) 38vw, 100vw"
+          sizes="(min-width: 56em) 40vw, 100vw"
           loading="eager"
-          fetchpriority="high"
           quality={72}
         />
-        <figcaption>Phillip Lehans, photographer, artist, author and art advisor.</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <!-- Bio -->
-  <section class="section bio" aria-label="Biography">
-    <div class="container bio__grid">
-      <p class="eyebrow" data-reveal>Biography</p>
-      <div>
-        <p class="bio__statement" data-reveal>
-          Born in Boston and based in New York, Phillip has spent more than three decades working between <em>documentary</em> and <em>editorial</em> photography.
+      <div class="ab-hero__intro" data-reveal style="--delay: 0.15s">
+        <p class="ab-hero__lead">
+          Phillip Lehans is an artist, photographer, and cinematographer with a background in portraiture, fine art,
+          and photojournalism.
         </p>
-        <div class="bio__cols">
-          <p data-reveal>
-            He graduated from UMass Amherst and the Hallmark Institute of Photography. Alongside his photography he takes
-            on commissioned cinematography, collaborating on documentaries and independent films.
-          </p>
-          <p data-reveal style="--delay: 0.1s">
-            He also advises private collectors, institutions and brands on building and presenting art. Each year he
-            accepts a small number of event, portrait and editorial commissions, so that every one gets his full
-            attention.
-          </p>
-        </div>
+        <p>
+          Born in Boston, he graduated from the University of Massachusetts-Amherst and the Hallmark Institute of
+          Photography. He is the author of <cite>Village Beaches</cite> and <cite>These Hamptons</cite>, and his work
+          has been featured in publications such as New York Times Style, Vogue, Vanity Fair, Travel + Leisure, and
+          Architectural Digest.
+        </p>
+        <p>
+          Phillip's exhibition history includes installations at the Massachusetts State House, the Worcester Art
+          Museum, and Guild Hall. Additionally, he frequently collaborates on documentaries and independent films.
+        </p>
+        <p class="ab-hero__sign">— Phillip Lehans</p>
       </div>
     </div>
   </section>
 
   <!-- Wide image -->
-  <figure class="wide container">
-    <div class="wide__img" data-reveal="image">
+  <figure class="wide">
+    <div class="wide__img">
       <Image
         src={atWork}
         alt="Phillip Lehans stands at the top of a tall stepladder among pine trees, photographing with a camera raised to his eye."
         widths={[640, 960, 1280, 1600, 2000]}
-        sizes="(min-width: 90rem) 90rem, 100vw"
+        sizes="100vw"
         loading="lazy"
         decoding="async"
         quality={70}
+        data-parallax="slow"
       />
     </div>
-    <figcaption>Finding the angle. Phillip at work on location.</figcaption>
+    <figcaption class="container">Phillip at work on location.</figcaption>
   </figure>
 
-  <!-- Facts -->
-  <section class="section facts-section" aria-label="Press, books and exhibitions">
-    <div class="container facts">
-      <div class="fact">
-        <p class="eyebrow" data-reveal>Press</p>
-        <h2 data-reveal>Published in</h2>
-        <ul role="list" class="fact__list">
-          {site.press.map((p, i) => <li data-reveal style={`--delay:${i * 0.05}s`}>{p}</li>)}
-        </ul>
+  <!-- Biography -->
+  <section class="section bio" aria-labelledby="bio-title">
+    <div class="container bio__grid">
+      <div>
+        <p class="eyebrow" data-reveal>Biography</p>
+        <h2 id="bio-title" data-reveal="lines">
+          <span class="line"><span>A working practice</span></span>
+          <span class="line"><span>built on <em>time.</em></span></span>
+        </h2>
       </div>
-
-      <div class="fact">
-        <p class="eyebrow" data-reveal>Author</p>
-        <h2 data-reveal>Books</h2>
-        <ul role="list" class="fact__list fact__list--detail">
-          {
-            site.books.map((b) => (
-              <li data-reveal>
-                <a href={b.url} target="_blank" rel="noopener">
-                  <cite>{b.title}</cite> <span class="fact__year">{b.year}</span>
-                  <span class="visually-hidden"> (opens in a new tab)</span>
-                </a>
-                <p>{b.blurb}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="fact">
-        <p class="eyebrow" data-reveal>Exhibitions</p>
-        <h2 data-reveal>Shown at</h2>
-        <ul role="list" class="fact__list fact__list--detail">
-          {
-            exhibitions.map((e) => (
-              <li data-reveal>
-                <strong>{e.venue}</strong>
-                <p>{e.note}</p>
-              </li>
-            ))
-          }
-        </ul>
+      <div class="bio__text">
+        <p class="bio__first" data-reveal>
+          Phillip Lehans was born in Boston and trained at the University of Massachusetts-Amherst before studying at
+          the Hallmark Institute of Photography. His work moves between documentary and editorial registers — always
+          rooted in a belief that a photograph's first job is to watch.
+        </p>
+        <p data-reveal>
+          He is the author of <cite>Village Beaches</cite> and <cite>These Hamptons</cite>, two volumes that pair
+          large-format fine art photography with extended writing on place. His images have appeared in The New York
+          Times Style, Vogue, Vanity Fair, Travel + Leisure, and Architectural Digest.
+        </p>
+        <p data-reveal>
+          Phillip's practice also includes commissioned cinematography and art advisory work for private collectors,
+          institutions, and brands. He accepts a small number of event, portrait, and editorial commissions each year.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- Gallery image + quote -->
-  <section class="section section--alt split" aria-label="Fine art prints">
-    <div class="container split__grid">
-      <div class="split__img" data-reveal="image">
-        <Image
-          src={gallery}
-          alt="A bright white gallery with wooden floors, where a large framed pinhole seascape by Phillip Lehans hangs on the long wall."
-          widths={[480, 720, 960, 1280]}
-          sizes="(min-width: 56em) 50vw, 100vw"
-          loading="lazy"
-          decoding="async"
-          quality={70}
-        />
+  <!-- Books -->
+  <section class="section section--alt ab-books" aria-labelledby="books-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Author</p>
+        <h2 id="books-title" data-reveal="lines">
+          <span class="line"><span>Two books on place and <em>light.</em></span></span>
+        </h2>
       </div>
-      <div class="split__text" data-reveal>
-        <p class="eyebrow">Fine art prints</p>
-        <h2>Large-format prints, <em>made to be lived with.</em></h2>
-        <p class="lede">
-          Open and limited editions, numbered and signed, from 12×18″ up to 10′ wide on archival paper.
-        </p>
-        <a class="btn" href="/contact?type=print">Inquire about a print</a>
+      <div class="ab-books__grid">
+        {
+          site.books.map((b, i) => (
+            <article class="ab-book" data-reveal style={`--delay:${i * 0.12}s`}>
+              <div class="ab-book__cover">
+                <Image
+                  src={bookCovers[b.title]}
+                  alt={`Cover of ${b.title} by Phillip Andrew Lehans`}
+                  widths={[280, 420, 560]}
+                  sizes="(min-width: 56em) 16vw, 40vw"
+                  loading="lazy"
+                  decoding="async"
+                  quality={72}
+                />
+              </div>
+              <div class="ab-book__text">
+                <p class="num">{b.year}</p>
+                <h3>{b.title}</h3>
+                <p>{b.blurb}</p>
+                <a class="link-arrow" href={b.url} target="_blank" rel="noopener">
+                  Buy on Amazon<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
       </div>
+    </div>
+  </section>
+
+  <!-- Credentials -->
+  <section class="section creds" aria-labelledby="creds-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Credentials</p>
+        <h2 id="creds-title" data-reveal="lines">
+          <span class="line"><span>Education, press, and <em>books.</em></span></span>
+        </h2>
+      </div>
+      <div class="creds__grid">
+        <div class="cred" data-reveal>
+          <h3 class="cred__head">Education</h3>
+          <ul role="list">{site.education.map((e) => <li>{e}</li>)}</ul>
+        </div>
+        <div class="cred" data-reveal style="--delay: 0.08s">
+          <h3 class="cred__head">Books</h3>
+          <ul role="list">
+            <li><cite>Village Beaches</cite></li>
+            <li><cite>These Hamptons</cite></li>
+          </ul>
+        </div>
+        <div class="cred" data-reveal style="--delay: 0.16s">
+          <h3 class="cred__head">Published in</h3>
+          <ul role="list">{site.press.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exhibitions -->
+  <section class="section section--dark exh" aria-labelledby="exh-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Exhibitions</p>
+        <h2 id="exh-title" data-reveal="lines">
+          <span class="line"><span>Selected group and</span></span>
+          <span class="line"><span>solo <em>exhibitions.</em></span></span>
+        </h2>
+      </div>
+      <ol role="list" class="exh__list">
+        {
+          site.exhibitions.map((e, i) => (
+            <li class="exh__item" data-reveal style={`--delay:${i * 0.08}s`}>
+              <span class="exh__num">{roman[i]}</span>
+              <h3 class="exh__venue">{e.venue}</h3>
+              <p class="exh__note">{e.note}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
@@ -164,92 +201,67 @@ const exhibitions = [
 </BaseLayout>
 
 <style>
-  .about-hero {
-    padding-block: var(--space-l) var(--space-xl);
+  .ab-hero {
+    padding-block: var(--space-xl);
   }
-  .about-hero__meta {
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: var(--space-m);
-    border-bottom: 1px solid var(--line);
-    font-size: var(--step--1);
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
+  .ab-hero__title {
+    font-size: var(--step-5);
+    line-height: 0.88;
+    letter-spacing: -0.055em;
   }
-  .about-hero__grid {
+  .ab-hero__grid {
     display: grid;
     gap: var(--space-l);
-    margin-top: var(--space-l);
+    margin-top: var(--space-xl);
   }
-  .about-hero__title {
-    position: relative;
-    z-index: 2;
-    font-size: var(--step-5);
-    line-height: 0.9;
-    letter-spacing: -0.035em;
+  .ab-hero__portrait {
+    overflow: hidden;
   }
-  .about-hero__portrait :global(img) {
+  .ab-hero__portrait :global(img) {
     width: 100%;
   }
-  .about-hero__portrait figcaption {
-    margin-top: 0.75rem;
-    font-size: var(--step--1);
+  .ab-hero__intro {
+    display: grid;
+    gap: 1em;
+    align-content: start;
+    max-width: 36rem;
     color: var(--ink-soft);
   }
-  @media (min-width: 56em) {
-    .about-hero__grid {
-      grid-template-columns: repeat(12, 1fr);
-      align-items: end;
-    }
-    .about-hero__title {
-      grid-column: 1 / 10;
-      grid-row: 1;
-      align-self: center;
-    }
-    .about-hero__portrait {
-      grid-column: 8 / 13;
-      grid-row: 1;
-    }
-  }
-
-  .bio__grid {
-    display: grid;
-    gap: var(--space-m);
-  }
-  .bio__statement {
+  .ab-hero__lead {
     font-family: var(--font-display);
-    font-size: var(--step-3);
-    line-height: 1.05;
-    letter-spacing: -0.015em;
-    max-width: 24ch;
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 0.5em;
   }
-  .bio__cols {
-    display: grid;
-    gap: var(--space-m);
-    margin-top: var(--space-l);
-    color: var(--ink-soft);
+  .ab-hero__sign {
+    margin-top: 0.5em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    color: var(--accent);
   }
   @media (min-width: 56em) {
-    .bio__grid {
-      grid-template-columns: 1fr 3fr;
+    .ab-hero__grid {
+      grid-template-columns: 5fr 1fr 6fr;
     }
-    .bio__cols {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-l);
-      max-width: 52rem;
+    .ab-hero__intro {
+      grid-column: 3;
+      padding-top: 15%;
     }
   }
 
-  .wide :global(img) {
-    width: 100%;
-    aspect-ratio: 21 / 10;
-    object-fit: cover;
-    object-position: 50% 35%;
-  }
   .wide__img {
     overflow: hidden;
+    height: clamp(22rem, 70vh, 48rem);
+  }
+  .wide__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
   }
   .wide figcaption {
     margin-top: var(--space-xs);
@@ -257,74 +269,127 @@ const exhibitions = [
     color: var(--ink-soft);
   }
 
-  .facts {
+  .bio__grid {
     display: grid;
-    gap: var(--space-xl) var(--space-l);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
   }
-  .fact h2 {
-    font-size: var(--step-3);
-    margin-bottom: var(--space-m);
+  .bio__text {
+    display: grid;
+    gap: 1.1em;
+    max-width: 38rem;
+    color: var(--ink-soft);
   }
-  .fact__list {
+  .bio__first {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  @media (min-width: 56em) {
+    .bio__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+    .bio__text {
+      padding-top: 2.5rem;
+    }
+  }
+
+  .ab-books__grid {
+    display: grid;
+    gap: var(--space-l);
+  }
+  @media (min-width: 56em) {
+    .ab-books__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .ab-book {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 3fr;
+    gap: var(--space-m);
+    align-items: start;
+  }
+  .ab-book__cover :global(img) {
+    width: 100%;
+    box-shadow: 0 24px 40px -18px rgba(0, 31, 91, 0.4);
+  }
+  .ab-book__text {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    color: var(--ink-soft);
+  }
+  .ab-book__text .num {
+    color: var(--accent);
+  }
+  .ab-book__text h3 {
+    color: var(--ink);
+  }
+
+  .creds__grid {
+    display: grid;
+    gap: var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .cred__head {
+    padding-bottom: var(--space-s);
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .cred ul {
     list-style: none;
     padding: 0;
-    border-top: 1px solid var(--ink);
   }
-  .fact__list li {
+  .cred li {
     padding: 0.85rem 0;
     border-bottom: 1px solid var(--line);
     font-family: var(--font-display);
     font-size: var(--step-1);
-    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
-  .fact__list--detail li {
-    padding: var(--space-s) 0;
-  }
-  .fact__list--detail strong,
-  .fact__list--detail a {
-    font-weight: 400;
-    text-decoration: none;
-  }
-  .fact__list--detail a:hover cite {
-    text-decoration: underline;
-  }
-  .fact__year {
-    font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: 0.1em;
-    color: var(--ink-soft);
-  }
-  .fact__list--detail p {
-    margin-top: 0.3rem;
-    font-family: var(--font-sans);
-    font-size: var(--step-0);
-    line-height: 1.55;
-    color: var(--ink-soft);
+  .cred cite {
+    font-style: normal;
   }
 
-  .split__grid {
+  .exh__list {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .exh__item {
     display: grid;
-    gap: var(--space-xl);
-    align-items: center;
+    gap: 0.5rem 2rem;
+    padding: var(--space-m) 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    transition: padding 0.6s var(--ease-out);
   }
-  .split__img {
-    overflow: hidden;
+  .exh__num {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--dark-soft);
   }
-  .split__img :global(img) {
-    width: 100%;
+  .exh__venue {
+    font-size: var(--step-3);
+    letter-spacing: -0.045em;
   }
-  .split__text {
-    display: grid;
-    gap: var(--space-m);
-    justify-items: start;
-  }
-  .split__text .eyebrow {
-    margin: 0;
+  .exh__note {
+    color: var(--dark-soft);
+    max-width: 26rem;
   }
   @media (min-width: 56em) {
-    .split__grid {
-      grid-template-columns: 1.1fr 1fr;
+    .exh__item {
+      grid-template-columns: 4rem 1.4fr 1fr;
+      align-items: center;
+    }
+    .exh__item:hover {
+      padding-left: 1rem;
     }
   }
 </style>

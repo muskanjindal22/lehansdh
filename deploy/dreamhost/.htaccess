@@ -27,9 +27,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
 
   # --- Old site URLs -------------------------------------------------------------
-  RewriteRule ^portfolio/?$ / [R=301,L]
-  RewriteRule ^services/?$ /#services [R=301,L,NE]
-  # /about and /contact keep the same URLs.
+  # /about, /services, /portfolio and /contact keep the same URLs as the old site.
 
   # --- Clean URLs -------------------------------------------------------------
   # Astro builds pages as about.html, art-books.html… Serve them without ".html".

@@ -36,12 +36,12 @@
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgba(18, 18, 17, 0.97);
+    background: rgba(10, 10, 10, 0.97);
     color: #efece6;
     overscroll-behavior: contain;
   }
   .lb::backdrop {
-    background: rgba(18, 18, 17, 0.97);
+    background: rgba(10, 10, 10, 0.97);
   }
   .lb[open] {
     display: grid;
@@ -149,7 +149,10 @@
   const group = document.querySelector<HTMLElement>('[data-lightbox-group]');
 
   if (dialog && group && typeof dialog.showModal === 'function') {
-    const links = [...group.querySelectorAll<HTMLAnchorElement>('[data-lb-item]')];
+    const all = [...group.querySelectorAll<HTMLAnchorElement>('[data-lb-item]')];
+    // Only photos currently shown (the portfolio filter hides the rest) are part of the sequence.
+    const visible = () => all.filter((a) => !a.closest('[hidden]'));
+    let links = visible();
     const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
     const caption = dialog.querySelector<HTMLElement>("[data-lb-cap]")!;
     const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
@@ -157,7 +160,6 @@
     let index = 0;
     let opener: HTMLElement | null = null;
 
-    if (links.length < 2) dialog.dataset.single = '';
 
     const preload = (i: number) => {
       const a = links[(i + links.length) % links.length];
@@ -187,19 +189,22 @@
       }
     };
 
-    const open = (i: number, from: HTMLElement) => {
+    const open = (from: HTMLAnchorElement) => {
       opener = from;
-      show(i);
+      links = visible();
+      if (links.length < 2) dialog.dataset.single = '';
+      else delete dialog.dataset.single;
+      show(Math.max(0, links.indexOf(from)));
       dialog.showModal();
       document.documentElement.style.overflow = 'hidden';
       dialog.querySelector<HTMLButtonElement>(links.length > 1 ? '[data-lb-next]' : '[data-lb-close]')!.focus();
     };
 
-    links.forEach((a, i) =>
+    all.forEach((a) =>
       a.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        open(i, a);
+        open(a);
       }),
     );
 

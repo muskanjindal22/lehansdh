@@ -49,21 +49,20 @@ The first build takes about 3 minutes because it makes AVIF/WebP/JPEG versions o
 ├── src/
 │   ├── assets/images/<gallery>/   Original photographs (optimised at build time)
 │   ├── components/
-│   │   ├── CTA.astro          "Have a moment worth keeping?" block
+│   │   ├── CTA.astro          Navy "Have a moment worth keeping?" block
 │   │   ├── Footer.astro
-│   │   ├── Gallery.astro      Justified, uncropped gallery grid
-│   │   ├── Header.astro       Logo, Work dropdown, mobile full-screen menu, Inquire
+│   │   ├── Header.astro       Logo, nav, mobile full-screen menu, Inquire
 │   │   ├── Lightbox.astro     Native <dialog> lightbox (keyboard, swipe, focus trap)
 │   │   └── SEO.astro          Title, description, canonical, Open Graph, Twitter
-│   ├── content/galleries/     One Markdown file per category page
-│   ├── content.config.ts      Gallery collection schema
-│   ├── data/site.ts           Contact details, press, books, services, inquiry types
+│   ├── data/
+│   │   ├── site.ts            Contact details, press, books, exhibitions, services
+│   │   └── works.ts           Every portfolio photo: image, alt text, caption, category
 │   ├── layouts/
-│   │   ├── BaseLayout.astro   <html>, fonts, header, footer, scroll fade-in
-│   │   └── GalleryLayout.astro  Shared layout for all 7 category pages
+│   │   └── BaseLayout.astro   <html>, fonts, header, footer, scroll animations
 │   ├── pages/
 │   │   ├── index.astro        Home (with Person + ProfessionalService JSON-LD)
-│   │   ├── [slug].astro       Builds the 7 category pages from the collection
+│   │   ├── portfolio.astro    Filterable archive (All/Portraits/Events/Commercial/Landscape/Author)
+│   │   ├── services.astro     Events, Portraits, Fine Art Prints
 │   │   ├── about.astro
 │   │   ├── contact.astro
 │   │   ├── thank-you.astro
@@ -75,33 +74,24 @@ The first build takes about 3 minutes because it makes AVIF/WebP/JPEG versions o
 
 ---
 
-## Adding photos to a gallery
+## Adding photos to the portfolio
 
-1. **Drop the file** into the gallery's folder, e.g.
-   `src/assets/images/homes-gardens/sag-harbor-kitchen.jpg`.
-   Use the largest original you have (2000 px or more on the long edge is ideal). Don't resize or crop it: the build does that, and the gallery shows each photo at its own aspect ratio.
-2. **Add one entry** to the gallery's Markdown file, e.g. `src/content/galleries/homes-gardens.md`:
+1. **Drop the file** into a folder under `src/assets/images/`, e.g. `src/assets/images/homes-gardens/sag-harbor-kitchen.jpg`. Use the largest original you have; the build makes every size and format.
+2. **Import it and add one entry** in `src/data/works.ts`:
 
-   ```yaml
-   images:
-     - src: ../../assets/images/homes-gardens/jewish-center-east-hampton.jpg
-       alt: …
-       caption: Jewish Center, East Hampton, NY
-     - src: ../../assets/images/homes-gardens/sag-harbor-kitchen.jpg   # ← new
-       alt: Sunlit kitchen with a long oak table and open shelves of white ceramics.
-       caption: Private residence, Sag Harbor — 2025
+   ```ts
+   import kitchen from '../assets/images/homes-gardens/sag-harbor-kitchen.jpg';
+   // …
+   { src: kitchen, category: 'Commercial', caption: 'Private residence, Sag Harbor — 2025',
+     alt: 'Sunlit kitchen with a long oak table and open shelves of white ceramics.' },
    ```
 
-   - `alt` (required) describes what's in the photo for people using screen readers. One plain sentence is enough.
-   - `caption` (optional) shows on hover and in the lightbox.
-   - The order in the file is the order on the page.
+   - `alt` (required) describes the photo for screen-reader users.
+   - `category` is one of the portfolio filters: Portraits, Events, Commercial, Landscape, Author. To add a filter, add it to `categories` in the same file.
+   - The order in the list is the order on the page. Filters can be linked directly, e.g. `/portfolio?filter=portraits`.
 3. Run `npm run dev` to check it, then build and deploy.
 
-To change a gallery's **cover** (its tile on the home page), point `cover:` at a different image and update `coverAlt:`. To change the **order** of the categories, edit `order:`.
-
-The layout adapts to the number of photos: one photo is shown large like a framed print, a few fill one row, and larger sets flow into justified rows (tested up to 50+).
-
-> Don't add any images from `images.remixer.ai`. Those were AI placeholders from the old site builder, not Phillip's work.
+> Don't add any images from `images.remixer.ai`. Those were AI placeholders from the old site builder, not Phillip's work (the old Services page used them; the new one uses his photographs).
 
 ---
 
@@ -162,7 +152,7 @@ Run `npm run build:dreamhost` first, then connect over SFTP to your DreamHost se
 ### What `.htaccess` does
 
 - Forces HTTPS and strips `www.`
-- 301 redirects from the old site: `/portfolio` → `/`, `/services` → `/#services`. `/about` and `/contact` keep the same URLs.
+- `/about`, `/services`, `/portfolio` and `/contact` keep the same URLs as the old site, so no redirects are needed.
 - Clean URLs: `/about` serves `about.html`. `/about.html` and `/about/` redirect to `/about`.
 - `ErrorDocument 404 /404.html`
 - One-year immutable caching for `/_astro/*` (fingerprinted CSS, JS and images). HTML is always revalidated.
@@ -173,8 +163,8 @@ Run `npm run build:dreamhost` first, then connect over SFTP to your DreamHost se
 ## Open questions and defaults (please confirm with the client)
 
 1. **Location.** The old site mentions both New York and Boston. The site uses **"New York, NY"** everywhere (footer, contact page, structured data); Boston appears only as his birthplace. To change it, edit `location` in `src/data/site.ts`.
-2. **Category intro copy.** The one-line intros on the 7 category pages are placeholders, marked `# TODO client copy` in each `src/content/galleries/*.md` and `<!-- TODO client copy -->` in the page HTML.
-3. **Thin galleries.** Homes and Gardens has 1 image. Weddings, Lifestyle, Brands and Music have 2 each. The layout handles this, but they need more photos.
+2. **Copy** is taken from lehans.com verbatim. Captions for photos that had none on the old portfolio (e.g. "Lifestyle portrait", "Fragrance still life") are descriptive placeholders.
+3. **Portfolio categories.** A "Commercial" filter was added alongside the old site's four. Check the category given to each photo in `src/data/works.ts`.
 4. **Image re-mapping.** Several captions in the brief didn't match what the photos show, so photos were filed by what they actually show. Each change is listed below so the client can confirm or correct it.
 
 ### Image re-mapping
@@ -197,7 +187,7 @@ To move a photo, move its file between folders, update the `src:` path in the Ma
 
 ## Notes
 
-- **Fonts** are self-hosted from `@fontsource` (Instrument Serif for display type, Inter for text), with no Google Fonts requests.
+- **Design** uses the lehans.com palette (white, ink `#0A0A0A`, navy `#001F5B`) and its typefaces: Archivo for headlines, Fraunces italic for the navy accent word, DM Sans for text. Fonts are self-hosted from `@fontsource`, so the site makes no Google Fonts requests.
 - **JavaScript** is small and progressive: the header menu, scroll animations, filmstrip buttons, lightbox and form enhancement come to about 4 KB gzipped per page. Everything works without JS (the lightbox falls back to opening the image).
 - **Motion** respects `prefers-reduced-motion`: no fade-ins, zooms or smooth scrolling.
 - The **© year** in the footer is set at build time, so rebuild once a year (any deploy does it).

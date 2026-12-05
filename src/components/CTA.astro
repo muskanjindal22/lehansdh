@@ -1,6 +1,5 @@
 ---
 interface Props {
-  heading?: string;
   eyebrow?: string;
   button?: string;
   href?: string;
@@ -12,16 +11,22 @@ const {
 } = Astro.props;
 ---
 
-<section class="cta" aria-labelledby="cta-heading">
+<section class="cta on-dark" aria-labelledby="cta-heading">
+  <div class="cta__ring" aria-hidden="true"></div>
   <div class="container cta__inner">
     <p class="eyebrow" data-reveal>{eyebrow}</p>
     <h2 id="cta-heading" class="cta__title" data-reveal="lines">
       <span class="line"><span>Have a moment</span></span>
       <span class="line"><span><em>worth keeping?</em></span></span>
     </h2>
-    <div class="cta__actions" data-reveal>
-      <a class="btn btn--light" href={href}>{button}</a>
-      <a class="cta__mail" href="mailto:info@lehans.com">info@lehans.com</a>
+    <div class="cta__foot" data-reveal style="--delay: 0.2s">
+      <p class="cta__text">
+        Tell me about the work you have in mind — events, portraits, editorial, prints, or cinematography.
+      </p>
+      <div class="cta__actions">
+        <a class="btn btn--light" href={href}>{button}</a>
+        <a class="cta__mail" href="mailto:info@lehans.com">info@lehans.com</a>
+      </div>
     </div>
   </div>
 </section>
@@ -30,25 +35,56 @@ const {
   .cta {
     position: relative;
     padding-block: var(--space-2xl);
-    background: var(--dark);
+    background: var(--accent);
     color: var(--on-dark);
     overflow: hidden;
+    isolation: isolate;
+  }
+  .cta__ring {
+    position: absolute;
+    z-index: -1;
+    right: -18vw;
+    top: 50%;
+    width: 70vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    translate: 0 -50%;
+    box-shadow:
+      0 0 0 6vw rgba(255, 255, 255, 0.025),
+      0 0 0 12vw rgba(255, 255, 255, 0.02);
   }
   .cta__inner {
     display: grid;
     gap: var(--space-l);
   }
   .cta .eyebrow {
-    color: var(--dark-soft);
     margin: 0;
+    color: rgba(255, 255, 255, 0.75);
   }
   .cta__title {
     font-size: var(--step-5);
-    line-height: 0.92;
-    letter-spacing: -0.03em;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  .cta__title em {
+    color: var(--on-dark);
   }
   .cta__title .line:last-child {
     padding-left: clamp(1rem, 12vw, 14rem);
+  }
+  .cta__foot {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-m);
+    padding-top: var(--space-l);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .cta__text {
+    max-width: 30rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
   }
   .cta__actions {
     display: flex;
@@ -56,12 +92,20 @@ const {
     align-items: center;
     gap: var(--space-m) var(--space-l);
   }
+  @media (min-width: 56em) {
+    .cta__foot {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
   .cta__mail {
     font-family: var(--font-display);
-    font-size: var(--step-2);
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.02em;
     text-decoration: none;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
-    transition: background-size 0.5s var(--ease);
+    transition: background-size 0.5s var(--ease-out);
   }
   .cta__mail:hover {
     background-size: 100% 1px;

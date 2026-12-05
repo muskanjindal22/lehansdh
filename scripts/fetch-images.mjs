@@ -42,6 +42,7 @@ export const IMAGES = [
   ['portraits-people', 'e5feb7e26ca01709.jpg', 'studio-portrait-seated.jpg'],
   ['portraits-people', '121e9e0b72651066.jpg', 'window-light-portrait.jpg'],
   ['portraits-people', 'd0bbe50b41c149c8.jpg', 'character-portrait-2024.jpg'],
+  ['portraits-people', '977e3d840d774fdf.jpg', 'portrait-session.jpg'],
   ['portraits-people', '909a1c42ebdc3030.jpg', 'isaac-boots.jpg'],
   // Weddings and Engagements
   ['weddings-engagements', '959fbea58835ff5c.jpg', 'wedding-party-steps.jpg'],

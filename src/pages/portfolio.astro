@@ -1,0 +1,343 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Lightbox from '../components/Lightbox.astro';
+import CTA from '../components/CTA.astro';
+import { works, categories } from '../data/works';
+
+import cover from '../assets/images/portraits-people/studio-portrait-seated.jpg';
+
+/** Candidate widths below the original, plus the largest allowed size (no upscaling). */
+function sizesUpTo(candidates: number[], original: number) {
+  const max = Math.min(original, candidates.at(-1)!);
+  return [...new Set([...candidates.filter((w) => w < max), max])];
+}
+
+const items = await Promise.all(
+  works.map(async (w, i) => {
+    const large = await getImage({
+      src: w.src,
+      widths: sizesUpTo([1000, 1600, 2400], w.src.width),
+      format: 'webp',
+      quality: 82,
+    });
+    return {
+      ...w,
+      i,
+      largeSrc: large.srcSet.values.at(-1)?.url ?? large.src,
+      largeSrcset: large.srcSet.attribute,
+    };
+  }),
+);
+const counts = Object.fromEntries(categories.map((c) => [c, works.filter((w) => w.category === c).length]));
+---
+
+<BaseLayout
+  title="Portfolio"
+  description="A quiet working archive. Selected frames by Phillip Lehans across photography, portraiture, cinematography and fine art."
+  image={cover}
+  imageAlt={works[0].alt}
+>
+  <header class="pf-head container">
+    <p class="eyebrow" data-reveal>Portfolio</p>
+    <div class="pf-head__grid">
+      <h1 class="pf-head__title" data-reveal="lines">
+        <span class="line"><span>A quiet working</span></span>
+        <span class="line"><span><em>archive</em>.</span></span>
+      </h1>
+      <p class="lede" data-reveal style="--delay: 0.2s">
+        Selected frames across photography, portraiture, cinematography, and fine art. The archive is updated
+        frequently.
+      </p>
+    </div>
+  </header>
+
+  <div class="filters-bar">
+    <div class="container filters">
+      <div class="filters__group" role="group" aria-label="Filter by category" data-filters hidden>
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">
+          All <span class="chip__n">{works.length}</span>
+        </button>
+        {
+          categories.map((c) => (
+            <button type="button" class="chip" aria-pressed="false" data-filter={c}>
+              {c} <span class="chip__n">{counts[c]}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="filters__count" aria-live="polite" data-count>{works.length} works</p>
+    </div>
+  </div>
+
+  <section class="container pf-body" aria-label="Photographs" data-lightbox-group>
+    <ul class="masonry" role="list" data-grid>
+      {
+        items.map((w) => (
+          <li class="masonry__item" data-category={w.category}>
+            <a
+              class="masonry__link"
+              href={w.largeSrc}
+              data-lb-item
+              data-lb-srcset={w.largeSrcset}
+              data-lb-w={w.src.width}
+              data-lb-h={w.src.height}
+              data-lb-caption={w.caption}
+            >
+              <span class="masonry__img">
+                <Picture
+                  src={w.src}
+                  alt={w.alt}
+                  formats={['avif', 'webp']}
+                  widths={sizesUpTo([360, 480, 640, 800, 1000], w.src.width)}
+                  sizes="(min-width: 64em) 30vw, (min-width: 40em) 46vw, 100vw"
+                  loading={w.i < 3 ? 'eager' : 'lazy'}
+                  fetchpriority={w.i === 0 ? 'high' : undefined}
+                  decoding="async"
+                  quality={70}
+                />
+                <span class="masonry__view" aria-hidden="true">View</span>
+              </span>
+              <span class="masonry__cap">
+                <span>{w.caption}</span>
+                <span class="masonry__cat">{w.category}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Lightbox />
+  <CTA />
+</BaseLayout>
+
+<style>
+  .pf-head {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .pf-head .eyebrow {
+    margin-bottom: var(--space-m);
+  }
+  .pf-head__grid {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .pf-head__title {
+    font-size: var(--step-5);
+    line-height: 0.88;
+    letter-spacing: -0.055em;
+  }
+  @media (min-width: 56em) {
+    .pf-head__grid {
+      grid-template-columns: 1.6fr 1fr;
+      align-items: end;
+    }
+  }
+
+  .filters-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-block: 1px solid var(--line);
+    transition: top 0.5s var(--ease-out);
+  }
+  :global(.site-header:not(.is-hidden)) ~ :global(main) .filters-bar {
+    top: var(--header-h);
+  }
+  .filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.25rem;
+  }
+  .filters__group {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-block: 0.75rem;
+    scrollbar-width: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease),
+      border-color 0.35s var(--ease);
+  }
+  .chip__n {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
+  }
+  .chip[aria-pressed='true'] .chip__n {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .filters__count {
+    flex: 0 0 auto;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .pf-body {
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+  .masonry {
+    columns: 1;
+    column-gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  @media (min-width: 40em) {
+    .masonry {
+      columns: 2;
+    }
+  }
+  @media (min-width: 64em) {
+    .masonry {
+      columns: 3;
+      column-gap: var(--space-m);
+    }
+  }
+  .masonry__item {
+    break-inside: avoid;
+    margin-bottom: var(--space-l);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .masonry__item.is-entering {
+      animation: card-in 0.8s var(--ease-out) both;
+    }
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+  }
+  .masonry__link {
+    display: block;
+    text-decoration: none;
+    cursor: zoom-in;
+  }
+  .masonry__img {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--bg-alt);
+  }
+  .masonry__img :global(img) {
+    width: 100%;
+    transition: transform 1.4s var(--ease-out);
+  }
+  .masonry__link:hover .masonry__img :global(img) {
+    transform: scale(1.05);
+  }
+  .masonry__view {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--white);
+    font-size: var(--step--1);
+    font-weight: 500;
+    translate: -50% -50%;
+    scale: 0;
+    transition: scale 0.6s var(--ease-out);
+  }
+  .masonry__link:hover .masonry__view,
+  .masonry__link:focus-visible .masonry__view {
+    scale: 1;
+  }
+  .masonry__cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.7rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .masonry__cat {
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .masonry__link:hover .masonry__cap > span:first-child {
+    color: var(--ink);
+  }
+</style>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  if (group && grid && count) {
+    group.hidden = false; // filters only make sense with JS; without it, everything shows
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...grid.querySelectorAll<HTMLElement>('[data-category]')];
+
+    const apply = (filter: string, animate = true) => {
+      let n = 0;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      items.forEach((item) => {
+        const show = filter === 'all' || item.dataset.category === filter;
+        item.hidden = !show;
+        item.classList.remove('is-entering');
+        if (show) {
+          n++;
+          if (animate) {
+            void item.offsetWidth;
+            item.style.animationDelay = `${Math.min(n, 9) * 0.04}s`;
+            item.classList.add('is-entering');
+          }
+        }
+      });
+      count.textContent = `${n} ${n === 1 ? 'work' : 'works'}`;
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const f = b.dataset.filter!;
+        apply(f);
+        const url = new URL(location.href);
+        if (f === 'all') url.searchParams.delete('filter');
+        else url.searchParams.set('filter', f.toLowerCase());
+        history.replaceState(null, '', url);
+      }),
+    );
+
+    // Deep link: /portfolio?filter=portraits
+    const wanted = new URLSearchParams(location.search).get('filter');
+    const match = buttons.find((b) => b.dataset.filter!.toLowerCase() === wanted);
+    if (match) apply(match.dataset.filter!, false);
+  }
+</script>

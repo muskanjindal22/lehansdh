@@ -1,0 +1,302 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTA from '../components/CTA.astro';
+import { services } from '../data/site';
+import { workFor } from '../data/works';
+
+import steps from '../assets/images/weddings-engagements/wedding-party-steps.jpg';
+import surfboard from '../assets/images/lifestyle-events/beach-celebration-surfboard.jpg';
+import studioSeated from '../assets/images/portraits-people/studio-portrait-seated.jpg';
+import character from '../assets/images/portraits-people/character-portrait-2024.jpg';
+import exhibition from '../assets/images/about/gallery-exhibition.jpg';
+import vb08 from '../assets/images/art-books/village-beaches-2020-08.jpg';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const imagery = {
+  events: { main: workFor(steps), inset: workFor(surfboard) },
+  portraits: { main: workFor(studioSeated), inset: workFor(character) },
+  prints: {
+    main: {
+      src: exhibition,
+      alt: 'A bright white gallery with wooden floors, where a large framed pinhole seascape by Phillip Lehans hangs on the long wall.',
+      caption: 'Large-format print, installed',
+    },
+    inset: workFor(vb08),
+  },
+} as const;
+---
+
+<BaseLayout
+  title="Services"
+  description="Event and commissioned photography from $1,100, portrait sessions from $1,200 and fine art prints from $1,500. Portraits, events, products and prints by Phillip Lehans."
+  image={steps}
+  imageAlt={workFor(steps).alt}
+>
+  <header class="sv-head container">
+    <p class="eyebrow" data-reveal>Services</p>
+    <h1 class="sv-head__title" data-reveal="lines">
+      <span class="line"><span>Broad spectrum</span></span>
+      <span class="line sv-head__indent"><span><em>commissions.</em></span></span>
+    </h1>
+    <div class="sv-head__foot" data-reveal style="--delay: 0.2s">
+      <p class="lede">Portraits, events, products and prints - professionally versatile.</p>
+      <nav aria-label="Services on this page">
+        <ol role="list" class="sv-index">
+          {
+            services.map((s, i) => (
+              <li>
+                <a href={`#${s.id}`}>
+                  <span class="num">{pad(i + 1)}</span>
+                  <span class="sv-index__label">{s.short}</span>
+                  <span class="sv-index__from">{s.from}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  {
+    services.map((s, i) => {
+      const img = imagery[s.id];
+      return (
+        <section class:list={['service', i % 2 === 1 && 'service--flip']} id={s.id} aria-labelledby={`${s.id}-title`}>
+          <div class="container service__grid">
+            <div class="service__media">
+              <figure class="service__main" data-reveal="image">
+                <Image
+                  src={img.main.src}
+                  alt={img.main.alt}
+                  widths={[480, 720, 960, 1280]}
+                  sizes="(min-width: 56em) 46vw, 100vw"
+                  loading="lazy"
+                  decoding="async"
+                  quality={70}
+                />
+              </figure>
+              <figure class="service__inset" data-reveal="image" style="--delay: 0.25s">
+                <Image
+                  src={img.inset.src}
+                  alt={img.inset.alt}
+                  widths={[320, 480, 640]}
+                  sizes="(min-width: 56em) 18vw, 40vw"
+                  loading="lazy"
+                  decoding="async"
+                  quality={68}
+                />
+              </figure>
+            </div>
+
+            <div class="service__body">
+              <p class="service__label" data-reveal>
+                <span class="num">{pad(i + 1)}</span> — {s.label}
+              </p>
+              <h2 id={`${s.id}-title`} class="service__title" data-reveal="lines">
+                <span class="line">
+                  <span>{s.title}</span>
+                </span>
+              </h2>
+              <p class="service__price" data-reveal>
+                Starting at <strong>{s.from}</strong>
+              </p>
+              <div class="service__text" data-reveal>
+                {s.body.map((p) => <p>{p}</p>)}
+              </div>
+              <ul role="list" class="service__list" data-reveal>
+                {s.list.map((item) => <li>{item}</li>)}
+              </ul>
+              <div data-reveal>
+                <a class="btn" href={`/contact?type=${s.type}`}>
+                  {s.button}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .sv-head {
+    padding-block: var(--space-xl);
+  }
+  .sv-head__title {
+    font-size: var(--step-5);
+    line-height: 0.88;
+    letter-spacing: -0.055em;
+  }
+  .sv-head__indent {
+    padding-left: clamp(1rem, 14vw, 18rem);
+  }
+  .sv-head__foot {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-xl);
+    align-items: end;
+  }
+  @media (min-width: 56em) {
+    .sv-head__foot {
+      grid-template-columns: 1fr 1.2fr;
+    }
+  }
+  .sv-index {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .sv-index a {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: padding 0.5s var(--ease-out);
+  }
+  .sv-index .num {
+    color: var(--accent);
+  }
+  .sv-index__label {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .sv-index__from {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .sv-index a:hover {
+    padding-inline: 0.75rem;
+    background: var(--bg-alt);
+  }
+
+  .service {
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--line);
+  }
+  .service--flip {
+    background: var(--bg-alt);
+  }
+  .service__grid {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .service__media {
+    position: relative;
+    padding-bottom: 12%;
+  }
+  .service__main {
+    overflow: hidden;
+    width: 82%;
+  }
+  .service__main :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .service__inset {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 42%;
+    overflow: hidden;
+    border: clamp(0.4rem, 0.8vw, 0.75rem) solid var(--bg);
+  }
+  .service--flip .service__inset {
+    border-color: var(--bg-alt);
+  }
+  .service__inset :global(img) {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .service__body {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+  .service__label {
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .service__title {
+    font-size: clamp(2.6rem, 1.4rem + 3.8vw, 5.2rem);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+  .service__price {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .service__price strong {
+    margin-left: 0.4rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--step-2);
+    color: var(--accent);
+  }
+  .service__text {
+    display: grid;
+    gap: 1em;
+    max-width: 34rem;
+    color: var(--ink-soft);
+  }
+  .service__text p:first-child {
+    color: var(--ink);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .service__list {
+    display: grid;
+    width: 100%;
+    max-width: 34rem;
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .service__list li {
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .service__list li::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateY(-0.15em);
+  }
+  @media (min-width: 56em) {
+    .service__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+    }
+    .service--flip .service__media {
+      order: 2;
+    }
+    .service__media {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+</style>

@@ -10,48 +10,90 @@ export const site = {
   email: 'info@lehans.com',
   instagram: { handle: '@philliplehans', url: 'https://www.instagram.com/philliplehans/' },
   press: [
+    'The New York Times Style',
     'Vogue',
     'Vanity Fair',
-    'The New York Times Style',
     'Travel + Leisure',
     'Architectural Digest',
   ],
+  education: ['University of Massachusetts-Amherst', 'Hallmark Institute of Photography'],
   books: [
     {
       title: 'These Hamptons',
       year: 2013,
       url: 'https://www.amazon.com/These-Hamptons-Phillip-Andrew-Lehans/dp/0764343319/',
       blurb:
-        'A large-format study of the Hamptons’ beaches and communities across the seasons.',
+        'A large-format study of the Hamptons — its beaches, communities, and quieter corners — shot over several seasons. Part documentary archive, part love letter to a landscape in flux.',
     },
     {
       title: 'Village Beaches',
       year: 2023,
       url: 'https://www.amazon.com/Village-Beaches-Pinhole-Photography-Hampton/dp/0764365835/',
       blurb:
-        'Pinhole photographs of the East Hampton coastline, and his most personal book.',
+        'Lehans turns his lens to the East Hampton coastline — soft focus, pastel tide, and the particular stillness of a beach at the edge of summer. His most personal book to date.',
+    },
+  ],
+  exhibitions: [
+    {
+      venue: 'Massachusetts State House',
+      note: 'Selected works in photography, on view to the public as part of the state collection program.',
+    },
+    {
+      venue: 'Worcester Art Museum',
+      note: 'Group exhibition featuring fine art photography from the contemporary Massachusetts program.',
+    },
+    {
+      venue: 'Guild Hall',
+      note: 'East Hampton exhibition pairing large format prints with editorial documentary work.',
     },
   ],
 } as const;
 
 export const services = [
   {
-    type: 'commission',
-    title: 'Commissioned photography',
-    body: 'Events, weddings, products, commercial, real estate, architecture, art and design.',
+    id: 'events',
+    type: 'event',
+    label: 'Events',
+    short: 'Commissions',
+    title: 'Commissioned photography.',
     from: '$1,100',
+    summary: 'Wedding and events, products, commercial and architecture.',
+    body: [
+      'Wedding and event, product and commercial, real estate and architecture, art and design. Versatility and proficiency in the medium of photography.',
+      'Documentary at heart, with editorial care for light, frame, and the quiet details a day deserves to keep.',
+    ],
+    list: ['Weddings and events.', 'Spaces and places.', 'E-Commerce and Social Media.', 'Commissioned art.'],
+    button: 'Inquire about an event',
   },
   {
+    id: 'portraits',
     type: 'portrait',
-    title: 'Portrait sessions',
-    body: 'Individual and group portraits on film or digital, in the studio or on location, with archival prints.',
+    label: 'Portraits',
+    short: 'Portraits',
+    title: 'Portrait Sessions',
     from: '$1,200',
+    summary: 'Individual and group sessions on film or digital. Made to last a lifetime.',
+    body: [
+      'Individual and group portraits, available on film or digital. A good portrait earns its value slowly — made to hang in a home, a study, or a family archive for a lifetime.',
+      'Sessions can take place in-studio or on location, with the option of medium-format film for prints that age gracefully.',
+    ],
+    list: ['Individual and group sessions', 'Film or digital capture', 'In-studio or on location', 'Archival print deliverables'],
+    button: 'Book a portrait session',
   },
   {
+    id: 'prints',
     type: 'print',
-    title: 'Fine art prints',
-    body: 'Open and limited editions, numbered and signed, from 12×18″ up to 10′ wide on archival paper.',
+    label: 'Prints',
+    short: 'Fine Art Prints',
+    title: 'Fine Art Prints',
     from: '$1,500',
+    summary: 'Open series and limited editions. From 12x18" up to 10 feet wide.',
+    body: [
+      "Open series and limited edition prints from Phillip's archive, available in sizes from 12x18 inches to ten feet wide. Each print is produced on archival paper and signed by hand.",
+      'Larger scale pieces and bespoke editions are available by request for private collectors, institutions, and interior commissions.',
+    ],
+    list: ['Open and limited series', 'Limited editions — numbered and signed', 'Sizes 12x18" to 10\' wide', 'Archival paper, signed by hand'],
+    button: 'Enquire about a print',
   },
 ] as const;
 
