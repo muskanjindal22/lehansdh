@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
 import Gallery from '../components/Gallery.astro';
 import CTA from '../components/CTA.astro';
@@ -8,34 +9,76 @@ interface Props {
   gallery: CollectionEntry<'galleries'>;
   prev: CollectionEntry<'galleries'>;
   next: CollectionEntry<'galleries'>;
+  index: number;
+  total: number;
 }
 
-const { gallery, prev, next } = Astro.props;
+const { gallery, prev, next, index, total } = Astro.props;
 const { title, intro, description, cover, coverAlt, images } = gallery.data;
 const count = images.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// "Portrait and People" → "Portrait <em>and</em> People" for an editorial headline.
+const [first, ...rest] = title.split(' and ');
 ---
 
 <BaseLayout title={title} description={description} image={cover} imageAlt={coverAlt}>
   <header class="gallery-head container">
-    <span class="eyebrow">Selected work</span>
-    <h1>{title}</h1>
-    <Fragment set:html="<!-- TODO client copy -->" />
-    <p class="lede">{intro}</p>
-    <p class="gallery-head__count">{count} {count === 1 ? 'photograph' : 'photographs'}</p>
+    <div class="gallery-head__meta" data-reveal>
+      <a href="/#work">Selected work</a>
+      <span>{pad(index)} / {pad(total)}</span>
+    </div>
+    <h1 class="gallery-head__title" data-reveal="lines">
+      {
+        rest.length ? (
+          <>
+            <span class="line">
+              <span>
+                {first} <em>and</em>
+              </span>
+            </span>
+            <span class="line gallery-head__indent">
+              <span>{rest.join(' and ')}</span>
+            </span>
+          </>
+        ) : (
+          <span class="line">
+            <span>{title}</span>
+          </span>
+        )
+      }
+    </h1>
+    <div class="gallery-head__info" data-reveal style="--delay: 0.2s">
+      <Fragment set:html="<!-- TODO client copy -->" />
+      <p class="lede">{intro}</p>
+      <p class="gallery-head__count">
+        {`${count} ${count === 1 ? 'photograph' : 'photographs'} · Click any image to view it larger`}
+      </p>
+    </div>
   </header>
 
   <div class="container gallery-body">
     <Gallery images={images} label={`${title} photographs`} />
   </div>
 
-  <nav class="pager container" aria-label="More work">
+  <nav class="pager" aria-label="More work">
     <a class="pager__link pager__link--prev" href={`/${prev.id}`} rel="prev">
-      <span class="eyebrow">Previous</span>
-      <span class="pager__title">{prev.data.title}</span>
+      <span class="pager__thumb" aria-hidden="true">
+        <Image src={prev.data.cover} alt="" width={480} height={360} fit="cover" quality={60} loading="lazy" />
+      </span>
+      <span class="pager__text">
+        <span class="pager__label">← Previous</span>
+        <span class="pager__title">{prev.data.title}</span>
+      </span>
     </a>
     <a class="pager__link pager__link--next" href={`/${next.id}`} rel="next">
-      <span class="eyebrow">Next</span>
-      <span class="pager__title">{next.data.title}</span>
+      <span class="pager__thumb" aria-hidden="true">
+        <Image src={next.data.cover} alt="" width={480} height={360} fit="cover" quality={60} loading="lazy" />
+      </span>
+      <span class="pager__text">
+        <span class="pager__label">Next →</span>
+        <span class="pager__title">{next.data.title}</span>
+      </span>
     </a>
   </nav>
 
@@ -44,53 +87,127 @@ const count = images.length;
 
 <style>
   .gallery-head {
-    padding-block: var(--space-xl) var(--space-l);
+    display: grid;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .gallery-head__meta {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .gallery-head__meta a {
+    text-decoration: none;
+  }
+  .gallery-head__meta a::before {
+    content: '← ';
+  }
+  .gallery-head__meta a:hover {
+    color: var(--ink);
+  }
+  .gallery-head__title {
+    margin-top: var(--space-l);
+    font-size: var(--step-5);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  .gallery-head__indent {
+    padding-left: clamp(0rem, 14vw, 16rem);
+  }
+  @media (max-width: 39.99em) {
+    .gallery-head__indent {
+      padding-left: 8vw;
+    }
+  }
+  .gallery-head__info {
     display: grid;
     gap: var(--space-s);
-  }
-  .gallery-head .eyebrow {
-    margin: 0;
+    margin-top: var(--space-l);
   }
   .gallery-head__count {
     font-size: var(--step--1);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--ink-soft);
+  }
+  @media (min-width: 56em) {
+    .gallery-head__info {
+      justify-self: end;
+      max-width: 30rem;
+      margin-top: calc(-1 * var(--space-l));
+    }
   }
   .gallery-body {
     padding-bottom: var(--space-2xl);
   }
+
+  /* Prev / next */
   .pager {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     border-top: 1px solid var(--line);
-    margin-bottom: var(--space-xl);
   }
   .pager__link {
-    display: grid;
-    gap: 0.25rem;
-    padding: var(--space-l) 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-l) var(--gutter);
     text-decoration: none;
+    transition: background-color 0.4s var(--ease);
   }
-  .pager__link .eyebrow {
-    margin: 0;
+  .pager__link:hover {
+    background: var(--bg-alt);
   }
-  .pager__link--next {
-    text-align: right;
-    border-left: 1px solid var(--line);
+  .pager__thumb {
+    flex: 0 0 auto;
+    width: clamp(5rem, 3rem + 8vw, 10rem);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .pager__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-out);
+  }
+  .pager__link:hover .pager__thumb :global(img) {
+    transform: scale(1.08);
+  }
+  .pager__text {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .pager__label {
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
   .pager__title {
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.15;
-  }
-  .pager__link--prev .pager__title::before {
-    content: '← ';
-  }
-  .pager__link--next .pager__title::after {
-    content: ' →';
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
   }
   .pager__link:hover .pager__title {
     font-style: italic;
+  }
+  @media (min-width: 48em) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pager__link--next {
+      flex-direction: row-reverse;
+      text-align: right;
+      border-left: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 47.99em) {
+    .pager__link--next {
+      border-top: 1px solid var(--line);
+    }
   }
 </style>

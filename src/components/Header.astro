@@ -1,18 +1,22 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
 const galleries = (await getCollection('galleries')).sort((a, b) => a.data.order - b.data.order);
 const current = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const isWork = galleries.some((g) => current === `/${g.id}`);
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <header class="site-header" data-header>
   <div class="site-header__inner">
-    <a class="logo" href="/" aria-label="Phillip Lehans, home">Phillip Lehans</a>
+    <a class="logo" href="/" aria-label="Phillip Lehans, home">
+      Phillip Lehans
+    </a>
 
     <nav class="nav-desktop" aria-label="Primary">
       <ul role="list">
-        <li class="has-menu">
+        <li>
           <button
             class="nav-link nav-work"
             type="button"
@@ -24,19 +28,6 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
             Work
             <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>
           </button>
-          <div class="work-menu" id="work-menu" data-work-menu hidden>
-            <ul role="list">
-              {
-                galleries.map((g) => (
-                  <li>
-                    <a href={`/${g.id}`} aria-current={current === `/${g.id}` ? 'page' : undefined}>
-                      {g.data.navLabel}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
         </li>
         <li><a class="nav-link" href="/about" aria-current={current === '/about' ? 'page' : undefined}>About</a></li>
         <li><a class="nav-link" href="/contact" aria-current={current === '/contact' ? 'page' : undefined}>Contact</a></li>
@@ -44,28 +35,46 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
     </nav>
 
     <div class="header-actions">
-      <a class="btn btn-inquire" href="/contact">Inquire</a>
-      <button
-        class="menu-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-toggle
-      >
-        <span class="visually-hidden" data-menu-label>Open menu</span>
+      <a class="btn btn--no-arrow btn-inquire" href="/contact">Inquire</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="menu-toggle__label" data-menu-label>Menu</span>
         <span class="menu-toggle__bars" aria-hidden="true"></span>
       </button>
     </div>
   </div>
 
+  <!-- Desktop mega menu -->
+  <div class="work-menu" id="work-menu" data-work-menu hidden>
+    <div class="work-menu__inner">
+      <p class="eyebrow">Selected work</p>
+      <ul role="list" class="work-menu__grid">
+        {
+          galleries.map((g, i) => (
+            <li>
+              <a href={`/${g.id}`} aria-current={current === `/${g.id}` ? 'page' : undefined}>
+                <span class="work-menu__thumb">
+                  <Image src={g.data.cover} alt="" width={320} height={240} fit="cover" quality={60} loading="lazy" />
+                </span>
+                <span class="work-menu__num">{pad(i + 1)}</span>
+                <span class="work-menu__title">{g.data.navLabel}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Mobile full-screen menu -->
   <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
     <nav aria-label="Mobile">
       <p class="eyebrow">Work</p>
       <ul role="list" class="mobile-menu__work">
         {
-          galleries.map((g) => (
+          galleries.map((g, i) => (
             <li>
               <a href={`/${g.id}`} aria-current={current === `/${g.id}` ? 'page' : undefined}>
+                <span class="mobile-menu__num">{pad(i + 1)}</span>
                 {g.data.navLabel}
               </a>
             </li>
@@ -86,49 +95,57 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
-    backdrop-filter: saturate(140%) blur(8px);
-    -webkit-backdrop-filter: saturate(140%) blur(8px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(150%) blur(14px);
+    -webkit-backdrop-filter: saturate(150%) blur(14px);
     border-bottom: 1px solid transparent;
-    transition: border-color 0.3s var(--ease);
-  }
-  .site-header.menu-open {
-    background: var(--bg);
+    transition:
+      transform 0.5s var(--ease-out),
+      border-color 0.3s var(--ease),
+      background-color 0.3s var(--ease);
   }
   .site-header.is-scrolled {
     border-bottom-color: var(--line);
   }
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+  .site-header.menu-open {
+    background: var(--bg);
+    transform: none;
+  }
   .site-header__inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-m);
     height: var(--header-h);
     width: min(100% - 2 * var(--gutter), var(--max));
     margin-inline: auto;
   }
   .logo {
-    font-family: var(--font-serif);
-    font-size: 1.6rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
+    letter-spacing: -0.01em;
+    line-height: 1;
     text-decoration: none;
     white-space: nowrap;
+    justify-self: start;
   }
 
   /* Desktop nav */
   .nav-desktop {
     display: none;
-    margin-left: auto;
   }
-  .nav-desktop > ul {
+  .nav-desktop ul {
     display: flex;
     align-items: center;
-    gap: var(--space-l);
+    gap: clamp(1.5rem, 3vw, 3rem);
     list-style: none;
     padding: 0;
   }
   .nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
@@ -141,97 +158,153 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
     text-transform: uppercase;
     text-decoration: none;
     color: var(--ink);
-    border-bottom: 1px solid transparent;
   }
-  .nav-link:hover,
-  .nav-link[aria-current] {
-    border-bottom-color: currentColor;
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.2em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current]::after,
+  .nav-link[aria-expanded='true']::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
   .nav-work svg {
-    transition: transform 0.2s var(--ease);
+    transition: transform 0.3s var(--ease);
   }
   .nav-work[aria-expanded='true'] svg {
     transform: rotate(180deg);
-  }
-  .has-menu {
-    position: relative;
-  }
-  .work-menu {
-    position: absolute;
-    top: calc(100% + 0.9rem);
-    left: -1.5rem;
-    min-width: 16rem;
-    padding: var(--space-s) 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: 0 18px 40px -24px rgba(26, 26, 26, 0.35);
-  }
-  .work-menu ul {
-    list-style: none;
-    padding: 0;
-  }
-  .work-menu a {
-    display: block;
-    padding: 0.5rem 1.5rem;
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    text-decoration: none;
-  }
-  .work-menu a:hover,
-  .work-menu a[aria-current='page'] {
-    background: var(--bg-alt);
   }
 
   .header-actions {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
+    justify-self: end;
   }
   .btn-inquire {
-    min-height: 2.5rem;
-    padding: 0.55em 1.2em;
+    min-height: 2.6rem;
+    padding: 0.55em 1.4em;
+  }
+
+  /* Mega menu */
+  .work-menu {
+    position: absolute;
+    inset: 100% 0 auto 0;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 40px 60px -40px rgba(20, 20, 20, 0.25);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .work-menu:not([hidden]) {
+      animation: menu-in 0.45s var(--ease-out);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  .work-menu__inner {
+    width: min(100% - 2 * var(--gutter), var(--max));
+    margin-inline: auto;
+    padding-block: var(--space-l);
+  }
+  .work-menu__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .work-menu a {
+    display: grid;
+    gap: 0.35rem;
+    text-decoration: none;
+  }
+  .work-menu__thumb {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-alt);
+    margin-bottom: 0.5rem;
+  }
+  .work-menu__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .work-menu a:hover :global(img) {
+    transform: scale(1.06);
+  }
+  .work-menu__num {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+  }
+  .work-menu__title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    line-height: 1.1;
+  }
+  .work-menu a:hover .work-menu__title,
+  .work-menu a[aria-current='page'] .work-menu__title {
+    font-style: italic;
   }
 
   /* Mobile toggle */
   .menu-toggle {
-    position: relative;
-    width: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     height: 2.75rem;
+    padding: 0 0.25rem;
     border: 0;
     background: none;
-  }
-  .menu-toggle__bars,
-  .menu-toggle__bars::before,
-  .menu-toggle__bars::after {
-    position: absolute;
-    left: 50%;
-    width: 1.375rem;
-    height: 1px;
-    background: var(--ink);
-    transform: translateX(-50%);
-    transition: transform 0.25s var(--ease), opacity 0.2s;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
   .menu-toggle__bars {
-    top: 50%;
+    position: relative;
+    width: 1.5rem;
+    height: 0.6rem;
   }
   .menu-toggle__bars::before,
   .menu-toggle__bars::after {
     content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--ink);
+    transition: transform 0.35s var(--ease), top 0.35s var(--ease);
   }
   .menu-toggle__bars::before {
-    top: -6px;
+    top: 0;
   }
   .menu-toggle__bars::after {
-    top: 6px;
-  }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__bars {
-    background: transparent;
+    top: 100%;
   }
   .menu-toggle[aria-expanded='true'] .menu-toggle__bars::before {
-    transform: translateX(-50%) translateY(6px) rotate(45deg);
+    top: 50%;
+    transform: rotate(45deg);
   }
   .menu-toggle[aria-expanded='true'] .menu-toggle__bars::after {
-    transform: translateX(-50%) translateY(-6px) rotate(-45deg);
+    top: 50%;
+    transform: rotate(-45deg);
   }
 
   .mobile-menu {
@@ -245,25 +318,33 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
     list-style: none;
     padding: 0;
   }
+  .mobile-menu__work li {
+    border-bottom: 1px solid var(--line);
+  }
   .mobile-menu__work a {
-    display: block;
-    padding: 0.35rem 0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 6vw, 2.4rem);
-    line-height: 1.2;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 7vw, 2.8rem);
+    line-height: 1.1;
     text-decoration: none;
+  }
+  .mobile-menu__num {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
   }
   .mobile-menu__work a[aria-current='page'] {
     font-style: italic;
-    color: var(--accent);
   }
   .mobile-menu__secondary {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-m);
     margin-top: var(--space-l);
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--line);
   }
   .mobile-menu__secondary a {
     font-size: var(--step--1);
@@ -272,8 +353,28 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
     text-transform: uppercase;
     text-decoration: none;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu:not([hidden]) li {
+      animation: item-in 0.6s var(--ease-out) both;
+    }
+    .mobile-menu:not([hidden]) li:nth-child(2) { animation-delay: 0.03s; }
+    .mobile-menu:not([hidden]) li:nth-child(3) { animation-delay: 0.06s; }
+    .mobile-menu:not([hidden]) li:nth-child(4) { animation-delay: 0.09s; }
+    .mobile-menu:not([hidden]) li:nth-child(5) { animation-delay: 0.12s; }
+    .mobile-menu:not([hidden]) li:nth-child(6) { animation-delay: 0.15s; }
+    .mobile-menu:not([hidden]) li:nth-child(7) { animation-delay: 0.18s; }
+  }
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
 
-  @media (min-width: 62em) {
+  @media (min-width: 64em) {
+    .site-header__inner {
+      grid-template-columns: 1fr auto 1fr;
+    }
     .nav-desktop {
       display: block;
     }
@@ -282,43 +383,61 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
       display: none !important;
     }
   }
+  @media (max-width: 30em) {
+    .menu-toggle__label {
+      display: none;
+    }
+  }
 </style>
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]')!;
-
-  // Hairline under the header once the page scrolls.
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  // Desktop "Work" dropdown (disclosure pattern).
   const workBtn = header.querySelector<HTMLButtonElement>('[data-work-toggle]')!;
   const workMenu = header.querySelector<HTMLElement>('[data-work-menu]')!;
+  const menuBtn = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = header.querySelector<HTMLElement>('[data-mobile-menu]')!;
+  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+
+  // Hairline once scrolled; hide on scroll down, reveal on scroll up.
+  let lastY = window.scrollY;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 8);
+    const menusOpen = !workMenu.hidden || !menu.hidden;
+    header.classList.toggle('is-hidden', !menusOpen && y > 320 && y > lastY + 4);
+    if (y < lastY - 4 || y < 320) header.classList.remove('is-hidden');
+    lastY = y;
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+
+  // Desktop "Work" mega menu (disclosure pattern).
   const setWork = (open: boolean) => {
     workBtn.setAttribute('aria-expanded', String(open));
     workMenu.hidden = !open;
   };
   workBtn.addEventListener('click', () => setWork(Boolean(workMenu.hidden)));
   document.addEventListener('click', (e) => {
-    if (!workMenu.hidden && !workBtn.parentElement!.contains(e.target as Node)) setWork(false);
+    const t = e.target as Node;
+    if (!workMenu.hidden && !workMenu.contains(t) && !workBtn.contains(t)) setWork(false);
   });
-  workBtn.parentElement!.addEventListener('focusout', (e) => {
-    if (!workBtn.parentElement!.contains(e.relatedTarget as Node)) setWork(false);
+  workMenu.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !workMenu.contains(next) && next !== workBtn) setWork(false);
   });
 
   // Mobile full-screen menu.
-  const menuBtn = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
-  const menu = header.querySelector<HTMLElement>('[data-mobile-menu]')!;
-  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
   const setMenu = (open: boolean) => {
     menuBtn.setAttribute('aria-expanded', String(open));
-    label.textContent = open ? 'Close menu' : 'Open menu';
+    label.textContent = open ? 'Close' : 'Menu';
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.hidden = !open;
     header.classList.toggle('menu-open', open);
     document.documentElement.style.overflow = open ? 'hidden' : '';
     if (open) menu.querySelector<HTMLAnchorElement>('a')?.focus();
   };
+  menuBtn.setAttribute('aria-label', 'Open menu');
   menuBtn.addEventListener('click', () => setMenu(Boolean(menu.hidden)));
 
   document.addEventListener('keydown', (e) => {
@@ -332,5 +451,5 @@ const isWork = galleries.some((g) => current === `/${g.id}`);
       menuBtn.focus();
     }
   });
-  window.matchMedia('(min-width: 62em)').addEventListener('change', (e) => e.matches && !menu.hidden && setMenu(false));
+  window.matchMedia('(min-width: 64em)').addEventListener('change', (e) => e.matches && !menu.hidden && setMenu(false));
 </script>

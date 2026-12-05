@@ -197,7 +197,7 @@ To move a photo, move its file between folders, update the `src:` path in the Ma
 
 ## Notes
 
-- **Fonts** are self-hosted from `@fontsource` (Cormorant Garamond and Inter), with no Google Fonts requests.
-- **JavaScript** is small and progressive: the header menu, scroll fade-in, lightbox and form enhancement come to about 3 KB gzipped on a gallery page. Everything works without JS (the lightbox falls back to opening the image).
+- **Fonts** are self-hosted from `@fontsource` (Instrument Serif for display type, Inter for text), with no Google Fonts requests.
+- **JavaScript** is small and progressive: the header menu, scroll animations, filmstrip buttons, lightbox and form enhancement come to about 4 KB gzipped per page. Everything works without JS (the lightbox falls back to opening the image).
 - **Motion** respects `prefers-reduced-motion`: no fade-ins, zooms or smooth scrolling.
 - The **© year** in the footer is set at build time, so rebuild once a year (any deploy does it).

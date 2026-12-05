@@ -12,9 +12,15 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
   imageAlt="A white gallery with a large framed seascape print by Phillip Lehans on the wall"
 >
   <section class="container contact-head">
-    <span class="eyebrow">Contact</span>
-    <h1>Tell me about the project.</h1>
-    <p class="lede">
+    <div class="contact-head__meta" data-reveal>
+      <span>Contact</span>
+      <span>Replies within two business days</span>
+    </div>
+    <h1 class="contact-head__title" data-reveal="lines">
+      <span class="line"><span>Tell me about</span></span>
+      <span class="line contact-head__indent"><span><em>the project.</em></span></span>
+    </h1>
+    <p class="lede" data-reveal style="--delay: 0.2s">
       Inquiries are welcome for events, portraits, prints, editorial commissions and commissioned cinematography. I read
       every message myself.
     </p>
@@ -124,12 +130,41 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
 
 <style>
   .contact-head {
-    padding-block: var(--space-xl) var(--space-l);
+    padding-block: var(--space-l) var(--space-xl);
     display: grid;
-    gap: var(--space-s);
+    gap: var(--space-l);
   }
-  .contact-head .eyebrow {
-    margin: 0;
+  .contact-head__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .contact-head__title {
+    font-size: var(--step-5);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  .contact-head__indent {
+    padding-left: clamp(0rem, 14vw, 16rem);
+  }
+  @media (max-width: 39.99em) {
+    .contact-head__indent {
+      padding-left: 8vw;
+    }
+  }
+  @media (min-width: 56em) {
+    .contact-head .lede {
+      justify-self: end;
+      max-width: 30rem;
+      margin-top: calc(-1 * var(--space-m));
+    }
   }
   .contact-grid {
     display: grid;
@@ -143,12 +178,12 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
     }
   }
   .form-title {
-    font-size: var(--step-2);
+    font-size: var(--step-3);
     margin-bottom: var(--space-m);
   }
   .form {
     display: grid;
-    gap: var(--space-m);
+    gap: var(--space-l) var(--space-m);
   }
   @media (min-width: 40em) {
     .form {
@@ -179,12 +214,14 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
   select,
   textarea {
     width: 100%;
-    padding: 0.8rem 0.9rem;
-    border: 1px solid #8a857c; /* 3.5:1 against --surface for non-text contrast */
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: 0.7rem 0;
+    border: 0;
+    border-bottom: 1px solid #8a857c; /* 3.5:1 against --bg for non-text contrast */
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--step-1);
     line-height: 1.4;
-    transition: border-color 0.2s;
+    transition: border-color 0.3s var(--ease);
   }
   input:hover,
   select:hover,
@@ -194,13 +231,13 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 1px;
-    border-color: var(--focus);
+    outline: none;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: -1px;
   }
   textarea {
     resize: vertical;
-    min-height: 10rem;
+    min-height: 8rem;
   }
   .select {
     position: relative;
@@ -209,10 +246,13 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
     appearance: none;
     padding-right: 2.5rem;
   }
+  .select select option {
+    font-size: 1rem;
+  }
   .select::after {
     content: '';
     position: absolute;
-    right: 1rem;
+    right: 0.4rem;
     top: 50%;
     width: 0.5rem;
     height: 0.5rem;
@@ -281,7 +321,7 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
   .direct dd {
     margin: 0;
     font-variant-numeric: lining-nums;
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-size: var(--step-1);
   }
   .direct a {

@@ -6,6 +6,7 @@ import { site } from '../data/site';
 
 import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
 import atWork from '../assets/images/about/phillip-lehans-at-work.jpg';
+import gallery from '../assets/images/about/gallery-exhibition.jpg';
 
 const exhibitions = [
   { venue: 'Massachusetts State House', note: 'State collection program.' },
@@ -21,63 +22,94 @@ const exhibitions = [
   imageAlt="Black and white portrait of Phillip Lehans"
   type="profile"
 >
+  <!-- Hero -->
   <section class="about-hero container">
-    <div class="about-hero__text">
-      <span class="eyebrow">About</span>
-      <h1>A photographer who still believes in looking.</h1>
+    <div class="about-hero__meta" data-reveal>
+      <span>About</span>
+      <span>Boston-born · New York-based</span>
     </div>
-    <figure class="about-hero__portrait">
-      <Image
-        src={portrait}
-        alt="Black and white portrait of Phillip Lehans, arms folded, in a light long-sleeved top, photographed outdoors against dark foliage."
-        widths={[480, 720, 960, 1280]}
-        sizes="(min-width: 56em) 40vw, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        quality={78}
-      />
-    </figure>
+    <div class="about-hero__grid">
+      <h1 class="about-hero__title" data-reveal="lines">
+        <span class="line"><span>A photographer</span></span>
+        <span class="line"><span>who still</span></span>
+        <span class="line"><span>believes in</span></span>
+        <span class="line"><span><em>looking.</em></span></span>
+      </h1>
+      <figure class="about-hero__portrait">
+        <Image
+          src={portrait}
+          alt="Black and white portrait of Phillip Lehans, arms folded, in a light long-sleeved top, photographed outdoors against dark foliage."
+          widths={[480, 720, 960, 1280]}
+          sizes="(min-width: 56em) 38vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          quality={72}
+        />
+        <figcaption>Phillip Lehans, photographer, artist, author and art advisor.</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section class="section section--tight" aria-label="Biography">
-    <div class="container bio">
-      <div class="prose" data-reveal>
-        <p class="lede">
-          Born in Boston and based in New York, Phillip Lehans is a photographer, artist, author and art advisor. He
-          graduated from UMass Amherst and the Hallmark Institute of Photography, and has spent more than three decades
-          working between documentary and editorial photography.
+  <!-- Bio -->
+  <section class="section bio" aria-label="Biography">
+    <div class="container bio__grid">
+      <p class="eyebrow" data-reveal>Biography</p>
+      <div>
+        <p class="bio__statement" data-reveal>
+          Born in Boston and based in New York, Phillip has spent more than three decades working between <em>documentary</em> and <em>editorial</em> photography.
         </p>
-        <p>
-          Alongside his photography he takes on commissioned cinematography, collaborating on documentaries and
-          independent films, and advises private collectors, institutions and brands on building and presenting art.
-        </p>
-        <p>
-          Each year he accepts a small number of event, portrait and editorial commissions, so that every one gets
-          his full attention.
-        </p>
+        <div class="bio__cols">
+          <p data-reveal>
+            He graduated from UMass Amherst and the Hallmark Institute of Photography. Alongside his photography he takes
+            on commissioned cinematography, collaborating on documentaries and independent films.
+          </p>
+          <p data-reveal style="--delay: 0.1s">
+            He also advises private collectors, institutions and brands on building and presenting art. Each year he
+            accepts a small number of event, portrait and editorial commissions, so that every one gets his full
+            attention.
+          </p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="published-title">
+  <!-- Wide image -->
+  <figure class="wide container">
+    <div class="wide__img" data-reveal="image">
+      <Image
+        src={atWork}
+        alt="Phillip Lehans stands at the top of a tall stepladder among pine trees, photographing with a camera raised to his eye."
+        widths={[640, 960, 1280, 1600, 2000]}
+        sizes="(min-width: 90rem) 90rem, 100vw"
+        loading="lazy"
+        decoding="async"
+        quality={70}
+      />
+    </div>
+    <figcaption>Finding the angle. Phillip at work on location.</figcaption>
+  </figure>
+
+  <!-- Facts -->
+  <section class="section facts-section" aria-label="Press, books and exhibitions">
     <div class="container facts">
-      <div class="fact" data-reveal>
-        <span class="eyebrow">Press</span>
-        <h2 id="published-title">Published in</h2>
+      <div class="fact">
+        <p class="eyebrow" data-reveal>Press</p>
+        <h2 data-reveal>Published in</h2>
         <ul role="list" class="fact__list">
-          {site.press.map((p) => <li>{p}</li>)}
+          {site.press.map((p, i) => <li data-reveal style={`--delay:${i * 0.05}s`}>{p}</li>)}
         </ul>
       </div>
 
-      <div class="fact" data-reveal>
-        <span class="eyebrow">Author</span>
-        <h2>Books</h2>
+      <div class="fact">
+        <p class="eyebrow" data-reveal>Author</p>
+        <h2 data-reveal>Books</h2>
         <ul role="list" class="fact__list fact__list--detail">
           {
             site.books.map((b) => (
-              <li>
+              <li data-reveal>
                 <a href={b.url} target="_blank" rel="noopener">
-                  <cite>{b.title}</cite> ({b.year})<span class="visually-hidden"> (opens in a new tab)</span>
+                  <cite>{b.title}</cite> <span class="fact__year">{b.year}</span>
+                  <span class="visually-hidden"> (opens in a new tab)</span>
                 </a>
                 <p>{b.blurb}</p>
               </li>
@@ -86,13 +118,13 @@ const exhibitions = [
         </ul>
       </div>
 
-      <div class="fact" data-reveal>
-        <span class="eyebrow">Exhibitions</span>
-        <h2>Shown at</h2>
+      <div class="fact">
+        <p class="eyebrow" data-reveal>Exhibitions</p>
+        <h2 data-reveal>Shown at</h2>
         <ul role="list" class="fact__list fact__list--detail">
           {
             exhibitions.map((e) => (
-              <li>
+              <li data-reveal>
                 <strong>{e.venue}</strong>
                 <p>{e.note}</p>
               </li>
@@ -103,19 +135,29 @@ const exhibitions = [
     </div>
   </section>
 
-  <section class="section" aria-label="Phillip at work">
-    <figure class="container at-work" data-reveal>
-      <Image
-        src={atWork}
-        alt="Phillip Lehans stands at the top of a tall stepladder among pine trees, photographing with a camera raised to his eye."
-        widths={[640, 960, 1280, 1600, 2000]}
-        sizes="(min-width: 82rem) 82rem, 100vw"
-        loading="lazy"
-        decoding="async"
-        quality={76}
-      />
-      <figcaption>Finding the angle. Phillip at work on location.</figcaption>
-    </figure>
+  <!-- Gallery image + quote -->
+  <section class="section section--alt split" aria-label="Fine art prints">
+    <div class="container split__grid">
+      <div class="split__img" data-reveal="image">
+        <Image
+          src={gallery}
+          alt="A bright white gallery with wooden floors, where a large framed pinhole seascape by Phillip Lehans hangs on the long wall."
+          widths={[480, 720, 960, 1280]}
+          sizes="(min-width: 56em) 50vw, 100vw"
+          loading="lazy"
+          decoding="async"
+          quality={70}
+        />
+      </div>
+      <div class="split__text" data-reveal>
+        <p class="eyebrow">Fine art prints</p>
+        <h2>Large-format prints, <em>made to be lived with.</em></h2>
+        <p class="lede">
+          Open and limited editions, numbered and signed, from 12×18″ up to 10′ wide on archival paper.
+        </p>
+        <a class="btn" href="/contact?type=print">Inquire about a print</a>
+      </div>
+    </div>
   </section>
 
   <CTA />
@@ -123,70 +165,166 @@ const exhibitions = [
 
 <style>
   .about-hero {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .about-hero__meta {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .about-hero__grid {
     display: grid;
     gap: var(--space-l);
-    padding-block: var(--space-xl);
-    align-items: end;
+    margin-top: var(--space-l);
   }
-  .about-hero h1 {
-    max-width: 14ch;
+  .about-hero__title {
+    position: relative;
+    z-index: 2;
+    font-size: var(--step-5);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
   }
   .about-hero__portrait :global(img) {
     width: 100%;
   }
+  .about-hero__portrait figcaption {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
   @media (min-width: 56em) {
-    .about-hero {
-      grid-template-columns: 7fr 5fr;
+    .about-hero__grid {
+      grid-template-columns: repeat(12, 1fr);
+      align-items: end;
     }
-    .about-hero__text {
-      padding-bottom: var(--space-l);
+    .about-hero__title {
+      grid-column: 1 / 10;
+      grid-row: 1;
+      align-self: center;
+    }
+    .about-hero__portrait {
+      grid-column: 8 / 13;
+      grid-row: 1;
     }
   }
-  .bio {
+
+  .bio__grid {
     display: grid;
+    gap: var(--space-m);
+  }
+  .bio__statement {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    max-width: 24ch;
+  }
+  .bio__cols {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+    color: var(--ink-soft);
   }
   @media (min-width: 56em) {
-    .bio .prose {
-      margin-left: calc(7 / 12 * 100% - 20rem);
-      max-width: 40rem;
+    .bio__grid {
+      grid-template-columns: 1fr 3fr;
+    }
+    .bio__cols {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-l);
+      max-width: 52rem;
     }
   }
+
+  .wide :global(img) {
+    width: 100%;
+    aspect-ratio: 21 / 10;
+    object-fit: cover;
+    object-position: 50% 35%;
+  }
+  .wide__img {
+    overflow: hidden;
+  }
+  .wide figcaption {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
   .facts {
     display: grid;
     gap: var(--space-xl) var(--space-l);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
   .fact h2 {
-    font-size: var(--step-2);
+    font-size: var(--step-3);
     margin-bottom: var(--space-m);
   }
   .fact__list {
     list-style: none;
     padding: 0;
-    display: grid;
-    gap: 0.5rem;
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
+    border-top: 1px solid var(--ink);
   }
-  .fact__list--detail {
-    gap: var(--space-m);
+  .fact__list li {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .fact__list--detail li {
+    padding: var(--space-s) 0;
   }
   .fact__list--detail strong,
   .fact__list--detail a {
-    font-weight: 500;
+    font-weight: 400;
+    text-decoration: none;
+  }
+  .fact__list--detail a:hover cite {
+    text-decoration: underline;
+  }
+  .fact__year {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
   }
   .fact__list--detail p {
+    margin-top: 0.3rem;
     font-family: var(--font-sans);
     font-size: var(--step-0);
+    line-height: 1.55;
     color: var(--ink-soft);
-    margin-top: 0.2rem;
   }
-  .at-work :global(img) {
+
+  .split__grid {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .split__img {
+    overflow: hidden;
+  }
+  .split__img :global(img) {
     width: 100%;
   }
-  .at-work figcaption {
-    margin-top: var(--space-xs);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
+  .split__text {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+  .split__text .eyebrow {
+    margin: 0;
+  }
+  @media (min-width: 56em) {
+    .split__grid {
+      grid-template-columns: 1.1fr 1fr;
+    }
   }
 </style>

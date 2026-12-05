@@ -11,11 +11,13 @@ export const getStaticPaths = (async () => {
       gallery,
       prev: galleries[(i - 1 + galleries.length) % galleries.length],
       next: galleries[(i + 1) % galleries.length],
+      index: i + 1,
+      total: galleries.length,
     },
   }));
 }) satisfies GetStaticPaths;
 
-const { gallery, prev, next } = Astro.props;
+const { gallery, prev, next, index, total } = Astro.props;
 ---
 
-<GalleryLayout gallery={gallery} prev={prev} next={next} />
+<GalleryLayout gallery={gallery} prev={prev} next={next} index={index} total={total} />

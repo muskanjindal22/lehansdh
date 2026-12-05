@@ -6,13 +6,32 @@ import CTA from '../components/CTA.astro';
 import { site, services } from '../data/site';
 
 import hero from '../assets/images/art-books/pinhole-seascape-figures.jpg';
+import heroInset from '../assets/images/portraits-people/studio-portrait-seated.jpg';
 import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
 import theseHamptons from '../assets/images/art-books/these-hamptons-book-cover.jpg';
 import villageBeaches from '../assets/images/art-books/village-beaches-book-cover.jpg';
 
-const portraitUrl = new URL((await getImage({ src: portrait, width: 1200, format: 'jpg' })).src, site.url).href;
 const galleries = (await getCollection('galleries')).sort((a, b) => a.data.order - b.data.order);
 const bookCovers = { 'These Hamptons': theseHamptons, 'Village Beaches': villageBeaches } as const;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// A filmstrip of single frames drawn from across the galleries.
+const byId = Object.fromEntries(galleries.map((g) => [g.id, g]));
+const pick = (id: string, i: number) => ({ ...byId[id].data.images[i], gallery: byId[id] });
+const frames = [
+  pick('weddings-engagements', 1),
+  pick('art-books', 5),
+  pick('portraits-people', 2),
+  pick('music-theater', 0),
+  pick('lifestyle-events', 0),
+  pick('art-books', 11),
+  pick('brands-business', 1),
+  pick('portraits-people', 1),
+  pick('homes-gardens', 0),
+  pick('art-books', 8),
+];
+
+const portraitUrl = new URL((await getImage({ src: portrait, width: 1200, format: 'jpg' })).src, site.url).href;
 
 const heroAlt =
   "Soft-focus pinhole seascape at dusk by Phillip Lehans, sea and sky in pale blues and pinks, with two small red-clad figures at the water's edge.";
@@ -79,140 +98,147 @@ const jsonLd = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
   <!-- 1. Hero -->
-  <section class="hero" aria-labelledby="hero-title">
-    <Picture
-      class="hero__img"
-      src={hero}
-      alt={heroAlt}
-      formats={['avif', 'webp']}
-      widths={[640, 960, 1280, 1600, 2000]}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-      quality={78}
-    />
-    <div class="hero__content container">
-      <h1 id="hero-title">Exceptional photography, held in frame.</h1>
-      <div class="btn-row">
-        <a class="btn btn--light" href="/contact">Inquire</a>
-        <a class="btn btn--ghost-light" href="#work">View work</a>
-      </div>
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero__meta" data-reveal>
+      <span>Photographer · Artist · Author</span>
+      <span>New York, NY</span>
     </div>
-  </section>
 
-  <!-- 2. Practice -->
-  <section class="section practice" aria-labelledby="practice-title">
-    <div class="container practice__grid">
-      <div data-reveal>
-        <span class="eyebrow">Practice</span>
-        <h2 id="practice-title">Over three decades of looking closely.</h2>
-      </div>
-      <div class="prose" data-reveal>
-        <p class="lede">
-          Phillip Lehans is an artist, photographer and cinematographer working across portraiture, fine art and
-          photojournalism.
-        </p>
+    <h1 id="hero-title" class="hero__title" data-reveal="lines">
+      <span class="line"><span>Exceptional</span></span>
+      <span class="line"><span>photography,</span></span>
+      <span class="line hero__title-indent"><span><em>held in frame.</em></span></span>
+    </h1>
+
+    <div class="hero__body">
+      <div class="hero__intro" data-reveal style="--delay: 0.3s">
         <p>
-          His photographs have been published in <em>Vogue</em>, <em>Vanity Fair</em> and <em>The New York Times</em>,
-          and he still makes every picture the same way he made the first: by paying attention.
+          Portraits, weddings, interiors, brands and limited-edition fine art, made by a photographer published in
+          <em>Vogue</em>, <em>Vanity Fair</em> and <em>The New York Times</em>.
         </p>
-        <p><a class="link-arrow" href="/about">About Phillip</a></p>
+        <div class="btn-row">
+          <a class="btn" href="/contact">Inquire</a>
+          <a class="btn btn--ghost btn--no-arrow" href="#work">View work</a>
+        </div>
+      </div>
+
+      <figure class="hero__media">
+        <div class="hero__main">
+          <Picture
+            src={hero}
+            alt={heroAlt}
+            formats={['avif', 'webp']}
+            widths={[480, 720, 960, 1280, 1600, 2000]}
+            sizes="(min-width: 56em) 62vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            quality={72}
+          />
+        </div>
+        <div class="hero__inset" data-reveal="image" style="--delay: 0.5s">
+          <Image
+            src={heroInset}
+            alt="Studio portrait of a woman with long wavy hair seated on a wooden chair."
+            widths={[240, 360, 480, 640]}
+            sizes="(min-width: 56em) 16vw, 34vw"
+            loading="eager"
+            quality={70}
+          />
+        </div>
+        <figcaption class="hero__caption">Fine art. Limited edition. <span>Village Beaches series</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. Press ticker -->
+  <section class="ticker" aria-labelledby="press-title">
+    <h2 class="visually-hidden" id="press-title">Published in</h2>
+    <div class="ticker__track">
+      {
+        [0, 1].map((copy) => (
+          <ul role="list" class="ticker__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+            <li class="ticker__label">Published in</li>
+            {site.press.map((p) => (
+              <li>{p}</li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 3. Practice -->
+  <section class="section practice" aria-labelledby="practice-title">
+    <div class="container">
+      <p class="eyebrow" data-reveal>Practice</p>
+      <h2 id="practice-title" class="practice__statement" data-reveal>
+        Over three decades of looking closely, across portraiture, fine art and <em>photojournalism.</em>
+      </h2>
+      <div class="practice__grid">
+        <div class="prose" data-reveal>
+          <p>
+            Phillip Lehans is an artist, photographer and cinematographer. Born in Boston and based in New York, he
+            moves between documentary and editorial work, and still makes every picture the way he made the first: by
+            paying attention.
+          </p>
+          <p><a class="link-arrow" href="/about">About Phillip</a></p>
+        </div>
+        <dl class="stats">
+          <div data-reveal style="--delay: 0.05s">
+            <dt>Years behind the camera</dt>
+            <dd>30<span>+</span></dd>
+          </div>
+          <div data-reveal style="--delay: 0.12s">
+            <dt>Published books</dt>
+            <dd>2</dd>
+          </div>
+          <div data-reveal style="--delay: 0.19s">
+            <dt>Institutional exhibitions</dt>
+            <dd>3</dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- 3. Work grid -->
+  <!-- 4. Work -->
   <section class="section section--tight work" id="work" aria-labelledby="work-title">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <span class="eyebrow">Selected work</span>
-        <h2 id="work-title">Seven bodies of work.</h2>
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal>Selected work</p>
+          <h2 id="work-title" data-reveal>Seven bodies <em>of work.</em></h2>
+        </div>
+        <p class="lede" data-reveal>
+          From candlelit weddings to long-exposure seascapes. Each collection is edited like a book: fewer pictures,
+          chosen with care.
+        </p>
       </div>
+
       <ul class="work-grid" role="list">
         {
           galleries.map((g, i) => (
-            <li class={`work-tile work-tile--${i + 1}`} data-reveal>
+            <li class={`work-tile work-tile--${i + 1}`}>
               <a href={`/${g.id}`}>
-                <div class="work-tile__media">
+                <div class="work-tile__media" data-reveal="image">
                   <Image
                     src={g.data.cover}
                     alt=""
-                    widths={[360, 540, 720, 900, 1080, 1280]}
-                    sizes={`(min-width: 62em) ${[0, 1, 5, 6].includes(i) ? 50 : 34}vw, (min-width: 40em) ${i === 0 ? 100 : 50}vw, 100vw`}
+                    widths={[360, 540, 720, 960, 1280, 1600]}
+                    sizes={`(min-width: 56em) ${[0, 3, 5, 6].includes(i) ? 58 : 42}vw, 100vw`}
                     loading="lazy"
                     decoding="async"
                     quality={70}
                   />
                 </div>
-                <span class="work-tile__label">
-                  <span class="work-tile__num" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
+                <div class="work-tile__label" data-reveal>
+                  <span class="work-tile__num" aria-hidden="true">{pad(i + 1)}</span>
                   <span class="work-tile__title">{g.data.title}</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <!-- 4. Services -->
-  <section class="section section--alt" id="services" aria-labelledby="services-title">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <span class="eyebrow">Work with Phillip</span>
-        <h2 id="services-title">Three ways to work together.</h2>
-      </div>
-      <ul class="services" role="list">
-        {
-          services.map((s) => (
-            <li class="service" data-reveal>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-              <p class="service__price">
-                <span>From</span> {s.from}
-              </p>
-              <a class="link-arrow" href={`/contact?type=${s.type}`}>
-                Inquire<span class="visually-hidden"> about {s.title.toLowerCase()}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <!-- 5. Books -->
-  <section class="section books" aria-labelledby="books-title">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <span class="eyebrow">Author</span>
-        <h2 id="books-title">Two books on place and light.</h2>
-      </div>
-      <ul class="books__list" role="list">
-        {
-          site.books.map((b) => (
-            <li class="book" data-reveal>
-              <a href={b.url} target="_blank" rel="noopener">
-                <div class="book__cover">
-                  <Image
-                    src={bookCovers[b.title]}
-                    alt={`Cover of ${b.title} by Phillip Andrew Lehans`}
-                    widths={[360, 560, 800]}
-                    sizes="(min-width: 48em) 30vw, 80vw"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <span class="work-tile__count">
+                    {g.data.images.length} {g.data.images.length === 1 ? 'photograph' : 'photographs'}
+                  </span>
+                  <span class="work-tile__arrow" aria-hidden="true">→</span>
                 </div>
-                <h3>
-                  <cite>{b.title}</cite> <span class="book__year">{b.year}</span>
-                </h3>
-                <p>{b.blurb}</p>
-                <span class="link-arrow">
-                  Buy on Amazon<span class="visually-hidden"> (opens in a new tab)</span>
-                </span>
               </a>
             </li>
           ))
@@ -221,90 +247,359 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- 6. Press -->
-  <section class="press" aria-labelledby="press-title">
-    <div class="container press__inner">
-      <h2 class="eyebrow" id="press-title">Published in</h2>
-      <ul role="list" class="press__list">
-        {site.press.map((p) => <li>{p}</li>)}
-      </ul>
+  <!-- 5. Filmstrip -->
+  <section class="section section--tight strip" aria-labelledby="strip-title">
+    <div class="container strip__head">
+      <div>
+        <p class="eyebrow" data-reveal>Contact sheet</p>
+        <h2 id="strip-title" data-reveal>Selected <em>frames.</em></h2>
+      </div>
+      <div class="strip__controls" data-reveal>
+        <button type="button" class="strip__btn" data-strip-prev aria-label="Scroll frames left">←</button>
+        <button type="button" class="strip__btn" data-strip-next aria-label="Scroll frames right">→</button>
+      </div>
+    </div>
+    <ul class="strip__rail" role="list" data-strip tabindex="0" aria-label="Selected frames, scroll horizontally">
+      {
+        frames.map((f) => (
+          <li class="strip__item" style={`--ar:${(f.src.width / f.src.height).toFixed(3)}`}>
+            <a href={`/${f.gallery.id}`}>
+              <Image
+                src={f.src}
+                alt={f.alt}
+                height={520}
+                widths={[260, 400, 520, 780, 1040].filter((w) => w <= f.src.width)}
+                sizes={`${Math.round((f.src.width / f.src.height) * 26)}vw`}
+                loading="lazy"
+                decoding="async"
+                quality={70}
+              />
+              <span class="strip__cap">
+                <span>{f.caption}</span>
+                <span>{f.gallery.data.navLabel}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- 6. Services -->
+  <section class="section section--alt services" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal>Work with Phillip</p>
+          <h2 id="services-title" data-reveal>Three ways to <em>work together.</em></h2>
+        </div>
+        <p class="lede" data-reveal>
+          A small number of commissions each year, so every project gets his full attention, from first conversation
+          to final archival print.
+        </p>
+      </div>
+      <ol class="service-list" role="list">
+        {
+          services.map((s, i) => (
+            <li data-reveal style={`--delay:${i * 0.07}s`}>
+              <a class="service" href={`/contact?type=${s.type}`}>
+                <span class="service__num">{pad(i + 1)}</span>
+                <h3 class="service__title">{s.title}</h3>
+                <p class="service__body">{s.body}</p>
+                <p class="service__price">
+                  <span>From</span>
+                  {s.from}
+                </p>
+                <span class="service__cta" aria-hidden="true">
+                  Inquire →
+                </span>
+                <span class="visually-hidden">Inquire about {s.title.toLowerCase()}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
-  <!-- 7. CTA -->
+  <!-- 7. Books -->
+  <section class="section books" aria-labelledby="books-title">
+    <div class="container books__grid">
+      <div class="books__covers" aria-hidden="true">
+        <div class="books__cover books__cover--back" data-reveal="image">
+          <Image src={theseHamptons} alt="" widths={[360, 560, 800]} sizes="(min-width: 56em) 26vw, 55vw" loading="lazy" />
+        </div>
+        <div class="books__cover books__cover--front" data-reveal="image" style="--delay: 0.2s">
+          <Image src={villageBeaches} alt="" widths={[400, 640, 900]} sizes="(min-width: 56em) 30vw, 65vw" loading="lazy" />
+        </div>
+      </div>
+      <div class="books__text">
+        <p class="eyebrow" data-reveal>Author</p>
+        <h2 id="books-title" data-reveal>Two books on <em>place and light.</em></h2>
+        <ul role="list" class="books__list">
+          {
+            site.books.map((b) => (
+              <li data-reveal>
+                <a href={b.url} target="_blank" rel="noopener">
+                  <span class="books__year">{b.year}</span>
+                  <span class="books__title">
+                    <cite>{b.title}</cite>
+                  </span>
+                  <span class="books__blurb">{b.blurb}</span>
+                  <span class="link-arrow">
+                    Buy on Amazon<span class="visually-hidden"> (opens in a new tab)</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. CTA -->
   <CTA />
 </BaseLayout>
 
 <style>
   /* ---------- Hero ---------- */
   .hero {
-    position: relative;
-    display: grid;
-    min-height: min(92svh, 62rem);
-    margin-top: calc(-1 * var(--header-h));
-    color: #fff;
-    isolation: isolate;
-    overflow: hidden;
-    background: #23324a;
-  }
-  .hero :global(picture),
-  .hero :global(.hero__img) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 60%;
-    z-index: -2;
-  }
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      linear-gradient(to top, rgba(10, 14, 24, 0.62) 0%, rgba(10, 14, 24, 0.18) 45%, rgba(10, 14, 24, 0) 70%),
-      linear-gradient(to bottom, rgba(247, 245, 241, 0.55), rgba(247, 245, 241, 0) 18%);
-  }
-  .hero__content {
-    align-self: end;
+    padding-top: var(--space-l);
     padding-bottom: var(--space-xl);
+  }
+  .hero__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .hero__title {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+    margin-top: var(--space-l);
+    font-size: var(--step-5);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  .hero__title-indent {
+    padding-left: clamp(0rem, 18vw, 22rem);
+  }
+  @media (max-width: 39.99em) {
+    .hero__title-indent {
+      padding-left: 8vw;
+    }
+    .hero__meta span:last-child {
+      display: none;
+    }
+  }
+  .hero__body {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-l);
+  }
+  .hero__intro {
     display: grid;
     gap: var(--space-m);
+    align-content: start;
+    max-width: 26rem;
+    color: var(--ink-soft);
+    font-size: var(--step-1);
+    line-height: 1.5;
   }
-  .hero h1 {
-    max-width: 13ch;
-    font-weight: 400;
-    font-size: clamp(2.8rem, 1.6rem + 5.4vw, 6.4rem);
+  .hero__intro p em {
+    color: var(--ink);
+  }
+  .hero__media {
+    position: relative;
+  }
+  .hero__main {
+    overflow: hidden;
+  }
+  .hero__main :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .hero__inset {
+    position: absolute;
+    left: -6%;
+    bottom: -12%;
+    width: 30%;
+    border: clamp(0.4rem, 0.8vw, 0.75rem) solid var(--bg);
+    box-shadow: 0 30px 60px -30px rgba(20, 20, 20, 0.45);
+    overflow: hidden;
+  }
+  .hero__inset :global(img) {
+    width: 100%;
+  }
+  .hero__caption {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .hero__caption span {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  @media (max-width: 55.99em) {
+    .hero__inset {
+      left: auto;
+      right: 4%;
+      bottom: -14%;
+      width: 34%;
+    }
+    .hero__caption {
+      justify-content: flex-start;
+      margin-top: 1rem;
+      max-width: 60%;
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+  @media (min-width: 56em) {
+    .hero__body {
+      grid-template-columns: 1fr 2.1fr;
+      align-items: start;
+      margin-top: calc(-1 * var(--space-xl));
+    }
+    .hero__intro {
+      padding-top: calc(var(--space-xl) + var(--space-l));
+    }
+  }
+
+  /* ---------- Ticker ---------- */
+  .ticker {
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    padding-block: var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .ticker__track {
+    display: flex;
+    width: max-content;
+  }
+  .ticker__list {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    list-style: none;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
     line-height: 1;
-    text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
   }
-  .hero :focus-visible {
-    outline-color: #fff;
+  .ticker__list li {
+    display: flex;
+    align-items: center;
   }
-  /* The header sits over the hero on the home page */
-  :global(.home .site-header:not(.is-scrolled):not(.menu-open)) {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  .ticker__list li::after {
+    content: '✦';
+    margin-inline: clamp(1.25rem, 3vw, 2.75rem);
+    font-size: 0.45em;
+    color: var(--accent-warm);
+  }
+  .ticker__label {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker__track {
+      animation: ticker 38s linear infinite;
+    }
+    .ticker:hover .ticker__track {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker__track {
+      width: auto;
+      justify-content: center;
+    }
+    .ticker__list {
+      flex-wrap: wrap;
+      justify-content: center;
+      white-space: normal;
+      row-gap: 0.75rem;
+    }
+    .ticker__list[aria-hidden] {
+      display: none;
+    }
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   /* ---------- Practice ---------- */
+  .practice__statement {
+    font-size: var(--step-3);
+    line-height: 1.05;
+    max-width: 22ch;
+  }
   .practice__grid {
     display: grid;
-    gap: var(--space-l);
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+  }
+  .practice__grid .prose {
+    color: var(--ink-soft);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-m);
+  }
+  .stats > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--ink);
+  }
+  .stats dt {
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+  .stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 0.9;
+  }
+  .stats dd span {
+    color: var(--accent-warm);
   }
   @media (min-width: 56em) {
     .practice__grid {
-      grid-template-columns: 5fr 6fr;
+      grid-template-columns: 1fr 1.3fr;
       align-items: start;
+      padding-left: 16%;
     }
   }
 
   /* ---------- Work grid ---------- */
   .work-grid {
     display: grid;
-    gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
+    gap: var(--space-xl);
     list-style: none;
     padding: 0;
   }
@@ -321,194 +616,365 @@ const jsonLd = {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 1.4s var(--ease);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .work-tile a:hover :global(img) {
-      transform: scale(1.03);
+    .work-tile__media :global(img) {
+      transition: transform 1.6s var(--ease-out) !important;
+    }
+    .work-tile a:hover .work-tile__media :global(img) {
+      transform: scale(1.05) !important;
     }
   }
   .work-tile__label {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: baseline;
-    gap: 0.9rem;
-    padding-top: 0.9rem;
+    column-gap: 1rem;
+    padding-top: 1rem;
   }
   .work-tile__num {
     font-size: var(--step--1);
     letter-spacing: 0.14em;
-    color: var(--accent);
+    color: var(--ink-soft);
   }
   .work-tile__title {
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-size: var(--step-2);
-    line-height: 1.1;
+    line-height: 1.05;
+  }
+  .work-tile__count {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .work-tile__arrow {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    transition:
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease),
+      transform 0.4s var(--ease);
+  }
+  .work-tile a:hover .work-tile__arrow {
+    background: var(--ink);
+    color: var(--bg);
+    transform: rotate(-45deg);
   }
   .work-tile a:hover .work-tile__title {
     font-style: italic;
   }
-  @media (min-width: 40em) {
+  @media (min-width: 40em) and (max-width: 55.99em) {
     .work-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .work-tile--1 {
-      grid-column: 1 / -1;
-    }
-    .work-tile--1 .work-tile__media {
-      aspect-ratio: 16 / 9;
-    }
-  }
-  @media (min-width: 62em) {
-    /* 2 + 3 + 2 rhythm */
-    .work-grid {
-      grid-template-columns: repeat(6, 1fr);
-      row-gap: var(--space-l);
-    }
-    .work-tile {
-      grid-column: span 2;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-l) var(--space-m);
     }
     .work-tile--1,
-    .work-tile--2,
-    .work-tile--6,
     .work-tile--7 {
-      grid-column: span 3;
+      grid-column: 1 / -1;
     }
-    .work-tile--1 .work-tile__media,
-    .work-tile--2 .work-tile__media,
-    .work-tile--6 .work-tile__media,
-    .work-tile--7 .work-tile__media {
+    .work-tile:nth-child(even) {
+      margin-top: var(--space-l);
+    }
+  }
+  /* Desktop: staggered magazine layout on a 12-column grid */
+  @media (min-width: 56em) {
+    .work-grid {
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--space-xl) var(--space-m);
+    }
+    .work-tile--1 {
+      grid-column: 1 / 8;
+    }
+    .work-tile--2 {
+      grid-column: 9 / 13;
+      margin-top: 22%;
+    }
+    .work-tile--2 .work-tile__media {
+      aspect-ratio: 4 / 5;
+    }
+    .work-tile--3 {
+      grid-column: 2 / 6;
+    }
+    .work-tile--3 .work-tile__media {
+      aspect-ratio: 4 / 5;
+    }
+    .work-tile--4 {
+      grid-column: 7 / 13;
+      margin-top: 14%;
+    }
+    .work-tile--4 .work-tile__media {
       aspect-ratio: 3 / 2;
     }
-    .work-tile--3 .work-tile__media,
-    .work-tile--4 .work-tile__media,
+    .work-tile--5 {
+      grid-column: 1 / 6;
+    }
     .work-tile--5 .work-tile__media {
       aspect-ratio: 4 / 5;
     }
+    .work-tile--6 {
+      grid-column: 7 / 13;
+      margin-top: 24%;
+    }
+    .work-tile--6 .work-tile__media {
+      aspect-ratio: 16 / 11;
+    }
+    .work-tile--7 {
+      grid-column: 3 / 12;
+    }
+    .work-tile--7 .work-tile__media {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  /* ---------- Filmstrip ---------- */
+  .strip__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-m);
+    margin-bottom: var(--space-l);
+  }
+  .strip__controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .strip__btn {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.1rem;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .strip__btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .strip__rail {
+    --h: clamp(13rem, 7rem + 16vw, 24rem);
+    display: flex;
+    gap: var(--space-s);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding: 0 var(--gutter) var(--space-s);
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-faint) transparent;
+  }
+  .strip__rail:focus-visible {
+    outline-offset: -2px;
+  }
+  .strip__item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .strip__item a {
+    display: block;
+    text-decoration: none;
+  }
+  .strip__item :global(img) {
+    height: var(--h);
+    width: calc(var(--h) * var(--ar));
+    max-width: 85vw;
+    object-fit: cover;
+    background: var(--bg-alt);
+    transition: filter 0.5s var(--ease);
+  }
+  .strip__rail:hover .strip__item :global(img) {
+    filter: grayscale(0.6) opacity(0.75);
+  }
+  .strip__rail .strip__item:hover :global(img) {
+    filter: none;
+  }
+  .strip__cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.6rem;
+    font-size: var(--step--1);
+  }
+  .strip__cap span:last-child {
+    color: var(--ink-soft);
   }
 
   /* ---------- Services ---------- */
-  .services {
-    display: grid;
-    gap: var(--space-m);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  .service-list {
     list-style: none;
     padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .service-list li {
+    border-bottom: 1px solid var(--line);
   }
   .service {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-    padding: var(--space-l) var(--space-m);
+    position: relative;
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: var(--space-l) 0;
+    text-decoration: none;
+    isolation: isolate;
+  }
+  .service::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--space-m));
+    z-index: -1;
     background: var(--surface);
-    border: 1px solid var(--line);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.5s var(--ease-out);
   }
-  .service h3 {
-    font-size: var(--step-2);
+  .service:hover::before,
+  .service:focus-visible::before {
+    transform: scaleY(1);
   }
-  .service p {
+  .service__num {
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
     color: var(--ink-soft);
   }
+  .service__title {
+    font-size: var(--step-3);
+  }
+  .service__body {
+    color: var(--ink-soft);
+    max-width: 30rem;
+  }
   .service__price {
-    margin-top: auto;
-    padding-top: var(--space-s);
-    border-top: 1px solid var(--line);
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-size: var(--step-2);
-    color: var(--ink) !important;
+    line-height: 1;
   }
   .service__price span {
+    display: block;
+    margin-bottom: 0.3rem;
     font-family: var(--font-sans);
     font-size: var(--step--1);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-soft);
   }
-  .service .link-arrow {
-    align-self: flex-start;
+  .service__cta {
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: transform 0.4s var(--ease);
+  }
+  .service:hover .service__cta {
+    transform: translateX(6px);
+  }
+  .service:hover .service__title {
+    font-style: italic;
+  }
+  @media (min-width: 56em) {
+    .service {
+      grid-template-columns: 4rem 1.3fr 1.2fr 9rem 7rem;
+      align-items: center;
+    }
+    .service__cta {
+      justify-self: end;
+    }
   }
 
   /* ---------- Books ---------- */
-  .books__list {
+  .books__grid {
     display: grid;
-    gap: var(--space-xl) var(--space-l);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .books__covers {
+    position: relative;
+    aspect-ratio: 1 / 0.9;
+  }
+  .books__cover {
+    position: absolute;
+    box-shadow: 0 40px 70px -35px rgba(20, 20, 20, 0.55);
+  }
+  .books__cover :global(img) {
+    width: 100%;
+  }
+  .books__cover--back {
+    top: 0;
+    left: 0;
+    width: 52%;
+  }
+  .books__cover--front {
+    right: 0;
+    bottom: 4%;
+    width: 68%;
+  }
+  .books__list {
     list-style: none;
     padding: 0;
+    margin-top: var(--space-l);
+    border-top: 1px solid var(--ink);
   }
-  .book a {
+  .books__list li {
+    border-bottom: 1px solid var(--line);
+  }
+  .books__list a {
     display: grid;
-    gap: var(--space-s);
+    grid-template-columns: 4rem 1fr;
+    gap: 0.4rem 1rem;
+    padding: var(--space-m) 0;
     text-decoration: none;
   }
-  .book__cover {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    background: var(--bg-alt);
-  }
-  .book__cover :global(img) {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: auto;
-    height: auto;
-    max-width: calc(100% - 2 * var(--space-l));
-    max-height: calc(100% - 2 * var(--space-l));
-    box-shadow: 0 22px 40px -22px rgba(26, 26, 26, 0.5);
-    transition: transform 0.6s var(--ease);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .book a:hover .book__cover :global(img) {
-      transform: translateY(-4px);
-    }
-  }
-  .book h3 {
-    margin-top: var(--space-xs);
-  }
-  .book cite {
-    font-style: italic;
-  }
-  .book__year {
-    font-family: var(--font-sans);
+  .books__year {
     font-size: var(--step--1);
     letter-spacing: 0.14em;
     color: var(--ink-soft);
-    vertical-align: middle;
+    padding-top: 0.6rem;
   }
-  .book p {
+  .books__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.05;
+  }
+  .books__title cite {
+    font-style: italic;
+  }
+  .books__blurb {
+    grid-column: 2;
     color: var(--ink-soft);
-    max-width: 34rem;
+    max-width: 30rem;
   }
-  .book .link-arrow {
+  .books__list .link-arrow {
+    grid-column: 2;
     justify-self: start;
+    margin-top: 0.4rem;
   }
-
-  /* ---------- Press ---------- */
-  .press {
-    padding-block: var(--space-l);
-    border-block: 1px solid var(--line);
-  }
-  .press__inner {
-    display: grid;
-    gap: var(--space-s);
-    justify-items: center;
-    text-align: center;
-  }
-  .press .eyebrow {
-    margin: 0;
-  }
-  .press__list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 0;
-    list-style: none;
-    padding: 0;
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-  }
-  .press__list li:not(:last-child)::after {
-    content: '·';
-    margin-inline: 0.9rem;
-    color: var(--accent);
+  @media (min-width: 56em) {
+    .books__grid {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>
+
+<script>
+  // Filmstrip arrow buttons scroll the rail by most of a screen.
+  const rail = document.querySelector<HTMLElement>('[data-strip]');
+  if (rail) {
+    const by = (dir: number) =>
+      rail.scrollBy({
+        left: dir * rail.clientWidth * 0.8,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    document.querySelector('[data-strip-prev]')?.addEventListener('click', () => by(-1));
+    document.querySelector('[data-strip-next]')?.addEventListener('click', () => by(1));
+  }
+</script>
