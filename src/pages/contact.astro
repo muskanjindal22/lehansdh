@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { site, inquiryTypes } from '../data/site';
 import studio from '../assets/images/about/gallery-exhibition.jpg';
 ---
@@ -11,23 +12,17 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
   image={studio}
   imageAlt="A white gallery with a large framed seascape print by Phillip Lehans on the wall"
 >
-  <section class="container contact-head">
-    <p class="eyebrow" data-reveal>Contact</p>
-    <h1 class="contact-head__title" data-reveal="lines">
-      <span class="line"><span>Tell me about</span></span>
-      <span class="line contact-head__indent"><span><em>the project.</em></span></span>
-    </h1>
-    <div class="contact-head__foot" data-reveal style="--delay: 0.2s">
-      <p class="lede">
-        Inquiries for events, portraits, prints, editorial commissions, and commissioned cinematography. I read every
-        message myself.
-      </p>
-      <p class="contact-head__direct">
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-        <a href={site.phone.href}>{site.phone.display}</a>
-      </p>
-    </div>
-  </section>
+  <PageHero eyebrow="Contact" meta="Replies personally" lines={['Tell me about', '<em>the project.</em>']}>
+    <p class="lede">
+      Inquiries for events, portraits, prints, editorial commissions, and commissioned cinematography. I read every
+      message myself.
+    </p>
+    <dl class="ph-facts">
+      <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+      <div><dt>Phone</dt><dd><a href={site.phone.href}>{site.phone.display}</a></dd></div>
+      <div><dt>Studio</dt><dd>{site.location.city}, {site.location.region}</dd></div>
+    </dl>
+  </PageHero>
 
   <section class="container contact-grid" aria-label="Contact options">
     <div class="form-wrap">
@@ -133,59 +128,6 @@ import studio from '../assets/images/about/gallery-exhibition.jpg';
 </BaseLayout>
 
 <style>
-  .contact-head {
-    padding-block: var(--space-l) var(--space-xl);
-    display: grid;
-    gap: var(--space-l);
-  }
-  .contact-head .eyebrow {
-    margin: 0;
-  }
-  .contact-head__title {
-    font-size: var(--step-5);
-    line-height: 0.88;
-    letter-spacing: -0.055em;
-  }
-  .contact-head__indent {
-    padding-left: clamp(1rem, 14vw, 16rem);
-  }
-  .contact-head__foot {
-    display: grid;
-    gap: var(--space-m);
-    padding-top: var(--space-l);
-    border-top: 1px solid var(--line);
-  }
-  .contact-head__direct {
-    display: grid;
-    gap: 0.25rem;
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.15;
-  }
-  .contact-head__direct a {
-    text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat;
-    transition: background-size 0.5s var(--ease-out);
-    justify-self: start;
-  }
-  .contact-head__direct a:hover {
-    background-size: 100% 2px;
-    color: var(--accent);
-  }
-  @media (min-width: 56em) {
-    .contact-head__foot {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-    }
-    .contact-head__direct {
-      text-align: right;
-    }
-    .contact-head__direct a {
-      justify-self: end;
-    }
-  }
   .contact-grid {
     display: grid;
     gap: var(--space-xl);

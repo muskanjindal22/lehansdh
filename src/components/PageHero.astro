@@ -1,0 +1,157 @@
+---
+/**
+ * Shared page opening, matching the home hero: a meta row, an oversized headline
+ * on the left and an aside (intro, actions, facts) beside it.
+ * Pass headline lines as `lines`; wrap the accent word in <em> via set:html-safe strings.
+ */
+interface Props {
+  eyebrow: string;
+  meta?: string;
+  lines: string[];
+  id?: string;
+}
+const { eyebrow, meta = 'New York, NY', lines, id = 'page-title' } = Astro.props;
+---
+
+<section class="ph container" aria-labelledby={id}>
+  <div class="ph__meta">
+    <p class="eyebrow">{eyebrow}</p>
+    <p class="ph__loc">{meta}</p>
+  </div>
+  <div class="ph__grid">
+    <h1 class="ph__title" id={id}>
+      {
+        lines.map((l) => (
+          <span class="line">
+            <span set:html={l} />
+          </span>
+        ))
+      }
+    </h1>
+    {
+      Astro.slots.has('default') && (
+        <div class="ph__aside">
+          <slot />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .ph {
+    padding-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+    padding-bottom: var(--space-xl);
+  }
+  .ph__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+  }
+  .ph__meta .eyebrow {
+    margin: 0;
+  }
+  .ph__loc {
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ph__grid {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-l);
+  }
+  .ph__title {
+    font-size: clamp(3rem, 0.6rem + 8.4vw, 9.5rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+  .ph__title .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .ph__title .line > span {
+    display: block;
+  }
+  .ph__title :global(em) {
+    letter-spacing: -0.04em;
+    padding-right: 0.04em;
+  }
+  .ph__aside {
+    display: grid;
+    gap: var(--space-m);
+    align-content: end;
+  }
+  .ph__aside :global(.lede) {
+    max-width: 30rem;
+  }
+  @media (min-width: 64em) {
+    .ph__grid {
+      grid-template-columns: 1fr minmax(18rem, 26rem);
+      gap: var(--space-xl);
+      align-items: end;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .ph__title .line > span {
+      animation: ph-rise 1.3s var(--ease-out) both;
+    }
+    .js .ph__title .line:nth-child(2) > span {
+      animation-delay: 0.1s;
+    }
+    .js .ph__title .line:nth-child(3) > span {
+      animation-delay: 0.2s;
+    }
+    .js .ph__aside,
+    .js .ph__meta {
+      animation: ph-fade 1.2s 0.4s var(--ease-out) both;
+    }
+  }
+  @keyframes ph-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes ph-fade {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+
+  /* Shared aside bits */
+  .ph__aside :global(.ph-facts) {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .ph__aside :global(.ph-facts > div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+  }
+  .ph__aside :global(.ph-facts dt) {
+    color: var(--muted);
+  }
+  .ph__aside :global(.ph-facts dd) {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+  }
+  .ph__aside :global(.ph-facts a) {
+    text-decoration: none;
+  }
+  .ph__aside :global(.ph-facts a:hover) {
+    color: var(--accent);
+  }
+</style>

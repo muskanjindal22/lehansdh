@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTA from '../components/CTA.astro';
+import PageHero from '../components/PageHero.astro';
+import Ticker from '../components/Ticker.astro';
 import { services } from '../data/site';
 import { workFor } from '../data/works';
 
@@ -34,31 +36,26 @@ const imagery = {
   image={steps}
   imageAlt={workFor(steps).alt}
 >
-  <header class="sv-head container">
-    <p class="eyebrow" data-reveal>Services</p>
-    <h1 class="sv-head__title" data-reveal="lines">
-      <span class="line"><span>Broad spectrum</span></span>
-      <span class="line sv-head__indent"><span><em>commissions.</em></span></span>
-    </h1>
-    <div class="sv-head__foot" data-reveal style="--delay: 0.2s">
-      <p class="lede">Portraits, events, products and prints - professionally versatile.</p>
-      <nav aria-label="Services on this page">
-        <ol role="list" class="sv-index">
-          {
-            services.map((s, i) => (
-              <li>
-                <a href={`#${s.id}`}>
-                  <span class="num">{pad(i + 1)}</span>
-                  <span class="sv-index__label">{s.short}</span>
-                  <span class="sv-index__from">{s.from}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-      </nav>
-    </div>
-  </header>
+  <PageHero eyebrow="Services" meta="Portraits · Events · Prints" lines={['Broad spectrum', '<em>commissions.</em>']}>
+    <p class="lede">Portraits, events, products and prints - professionally versatile.</p>
+    <nav aria-label="Services on this page">
+      <ol role="list" class="sv-index">
+        {
+          services.map((s, i) => (
+            <li>
+              <a href={`#${s.id}`}>
+                <span class="num">{pad(i + 1)}</span>
+                <span class="sv-index__label">{s.short}</span>
+                <span class="sv-index__from">{s.from}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </PageHero>
+
+  <Ticker label="Services" items={['Weddings and events', 'Portrait sessions', 'Fine art prints', 'Products and commercial', 'Real estate and architecture', 'Commissioned cinematography']} />
 
   {
     services.map((s, i) => {
@@ -125,28 +122,6 @@ const imagery = {
 </BaseLayout>
 
 <style>
-  .sv-head {
-    padding-block: var(--space-xl);
-  }
-  .sv-head__title {
-    font-size: var(--step-5);
-    line-height: 0.88;
-    letter-spacing: -0.055em;
-  }
-  .sv-head__indent {
-    padding-left: clamp(1rem, 14vw, 18rem);
-  }
-  .sv-head__foot {
-    display: grid;
-    gap: var(--space-l);
-    margin-top: var(--space-xl);
-    align-items: end;
-  }
-  @media (min-width: 56em) {
-    .sv-head__foot {
-      grid-template-columns: 1fr 1.2fr;
-    }
-  }
   .sv-index {
     list-style: none;
     padding: 0;

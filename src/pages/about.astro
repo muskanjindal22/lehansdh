@@ -2,6 +2,9 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTA from '../components/CTA.astro';
+import PageHero from '../components/PageHero.astro';
+import Ticker from '../components/Ticker.astro';
+import Numbers from '../components/Numbers.astro';
 import { site } from '../data/site';
 
 import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
@@ -20,14 +23,19 @@ const roman = ['I', 'II', 'III'];
   imageAlt="Black and white portrait of Phillip Lehans"
   type="profile"
 >
-  <!-- Hero -->
-  <section class="ab-hero container">
-    <p class="eyebrow" data-reveal>About</p>
-    <h1 class="ab-hero__title" data-reveal="lines">
-      <span class="line"><span>A photographer who</span></span>
-      <span class="line"><span>still believes in <em>looking.</em></span></span>
-    </h1>
+  <PageHero eyebrow="About" meta="Born in Boston · Based in New York" lines={['A photographer', 'who still believes', 'in <em>looking.</em>']}>
+    <dl class="ph-facts">
+      <div><dt>Education</dt><dd>UMass-Amherst, Hallmark Institute</dd></div>
+      <div><dt>Books</dt><dd><cite>Village Beaches</cite>, <cite>These Hamptons</cite></dd></div>
+      <div><dt>Exhibited at</dt><dd>Guild Hall, Worcester Art Museum</dd></div>
+    </dl>
+    <div class="btn-row">
+      <a class="btn" href="/contact">Work with Phillip</a>
+      <a class="btn btn--ghost" href="/portfolio">Portfolio</a>
+    </div>
+  </PageHero>
 
+  <section class="ab-hero container" aria-label="Introduction">
     <div class="ab-hero__grid">
       <figure class="ab-hero__portrait" data-reveal="image">
         <Image
@@ -75,6 +83,10 @@ const roman = ['I', 'II', 'III'];
     </div>
     <figcaption class="container">Phillip at work on location.</figcaption>
   </figure>
+
+  <Ticker />
+
+  <Numbers />
 
   <!-- Biography -->
   <section class="section bio" aria-labelledby="bio-title">
@@ -202,17 +214,11 @@ const roman = ['I', 'II', 'III'];
 
 <style>
   .ab-hero {
-    padding-block: var(--space-xl);
-  }
-  .ab-hero__title {
-    font-size: var(--step-5);
-    line-height: 0.88;
-    letter-spacing: -0.055em;
+    padding-bottom: var(--space-xl);
   }
   .ab-hero__grid {
     display: grid;
     gap: var(--space-l);
-    margin-top: var(--space-xl);
   }
   .ab-hero__portrait {
     overflow: hidden;

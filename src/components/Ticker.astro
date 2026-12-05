@@ -1,0 +1,88 @@
+---
+import { site } from '../data/site';
+interface Props {
+  label?: string;
+  items?: readonly string[];
+}
+const { label = 'Published in', items = site.press } = Astro.props;
+---
+
+<section class="ticker" aria-label={label}>
+  <p class="ticker__label">{label}</p>
+  <div class="ticker__track">
+    {
+      [0, 1].map((n) => (
+        <ul role="list" class="ticker__list" aria-hidden={n === 1 ? 'true' : undefined}>
+          {items.map((p) => (
+            <li>
+              {p}
+              <span class="ticker__star" aria-hidden="true">
+                ✳
+              </span>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .ticker {
+    display: flex;
+    align-items: center;
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .ticker__label {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
+    padding: 1.4rem var(--gutter);
+    background: var(--white);
+    border-right: 1px solid var(--line);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .ticker__track {
+    display: flex;
+    width: max-content;
+  }
+  .ticker__list {
+    display: flex;
+    flex-shrink: 0;
+    list-style: none;
+    padding: 0;
+  }
+  .ticker__list li {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-right: 2.5rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .ticker__star {
+    color: var(--accent);
+    font-size: 0.7em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker__track {
+      animation: ticker 32s linear infinite;
+    }
+    .ticker:hover .ticker__track {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

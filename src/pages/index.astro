@@ -1,7 +1,9 @@
 ---
-import { Picture, Image, getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTA from '../components/CTA.astro';
+import Ticker from '../components/Ticker.astro';
+import Numbers from '../components/Numbers.astro';
 import { site, services } from '../data/site';
 import { works, workFor } from '../data/works';
 
@@ -165,36 +167,9 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- ============ Press ticker ============ -->
-  <section class="ticker" aria-label="Published in">
-    <p class="ticker__label">Published in</p>
-    <div class="ticker__track">
-      {
-        [0, 1].map((n) => (
-          <ul role="list" class="ticker__list" aria-hidden={n === 1 ? 'true' : undefined}>
-            {site.press.map((p) => (
-              <li>
-                {p}
-                <span class="ticker__star" aria-hidden="true">
-                  ✳
-                </span>
-              </li>
-            ))}
-          </ul>
-        ))
-      }
-    </div>
-  </section>
+  <Ticker />
 
-  <!-- ============ Numbers ============ -->
-  <section class="numbers container" aria-label="At a glance">
-    <ul role="list" class="numbers__list">
-      <li data-reveal><span class="numbers__n">30<sup>+</sup></span><span class="numbers__l">Years behind the camera</span></li>
-      <li data-reveal style="--delay:0.08s"><span class="numbers__n">2</span><span class="numbers__l">Published photography books</span></li>
-      <li data-reveal style="--delay:0.16s"><span class="numbers__n">3</span><span class="numbers__l">Selected exhibitions</span></li>
-      <li data-reveal style="--delay:0.24s"><span class="numbers__n">5</span><span class="numbers__l">Major publications featured in</span></li>
-    </ul>
-  </section>
+  <Numbers />
 
   <!-- ============ Work with Phillip ============ -->
   <section class="section intro" aria-labelledby="work-with-title">
@@ -317,59 +292,40 @@ const jsonLd = {
         <a class="link-arrow" href="/contact?type=commission" data-reveal>Discuss a commission</a>
       </div>
 
-      <div class="practice__grid" data-practice>
-        <div class="practice__visual" aria-hidden="true">
-          {
-            services.map((s, i) => (
-              <div class:list={['practice__pic', i === 0 && 'is-active']} data-pic={s.id}>
+      <ul class="panels" role="list">
+        {
+          services.map((s, i) => (
+            <li class="panel" data-reveal style={`--delay:${i * 0.1}s`}>
+              <a href={`/services#${s.id}`} class="panel__link">
                 <Image
                   src={practiceImages[s.id].src}
                   alt=""
-                  widths={[480, 720, 960]}
-                  sizes="(min-width: 56em) 36vw, 0px"
+                  widths={[480, 720, 960, 1280]}
+                  sizes="(min-width: 56em) 50vw, 100vw"
                   loading="lazy"
                   decoding="async"
                   quality={70}
+                  class="panel__img"
                 />
-                <span class="practice__pic-cap">{practiceImages[s.id].caption}</span>
-              </div>
-            ))
-          }
-        </div>
-
-        <ol class="practice__rows" role="list">
-          {
-            services.map((s, i) => (
-              <li data-reveal style={`--delay:${i * 0.08}s`}>
-                <a href={`/services#${s.id}`} class:list={['practice__row', i === 0 && 'is-active']} data-target={s.id}>
-                  <span class="practice__thumb" aria-hidden="true">
-                    <Image
-                      src={practiceImages[s.id].src}
-                      alt=""
-                      widths={[160, 240]}
-                      sizes="5rem"
-                      loading="lazy"
-                      decoding="async"
-                      quality={65}
-                    />
-                  </span>
+                <span class="panel__shade" aria-hidden="true" />
+                <span class="panel__top">
                   <span class="num">{pad(i + 1)}</span>
-                  <span class="practice__main">
-                    <span class="practice__title">{s.short}</span>
-                    <span class="practice__text">{s.summary}</span>
-                  </span>
-                  <span class="practice__price">
-                    <span class="practice__from">From</span> {s.from}
-                  </span>
-                  <span class="practice__arrow" aria-hidden="true">
+                  <span class="panel__arrow" aria-hidden="true">
                     ↗
                   </span>
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+                </span>
+                <span class="panel__body">
+                  <span class="panel__price">
+                    <span class="panel__from">From</span> {s.from}
+                  </span>
+                  <span class="panel__title">{s.short}</span>
+                  <span class="panel__text">{s.summary}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -717,110 +673,9 @@ const jsonLd = {
     }
   }
 
-  /* ---------- Ticker ---------- */
-  .ticker {
-    display: flex;
-    align-items: center;
-    border-block: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .ticker__label {
-    flex: 0 0 auto;
-    position: relative;
-    z-index: 1;
-    padding: 1.4rem var(--gutter);
-    background: var(--white);
-    border-right: 1px solid var(--line);
-    font-size: var(--step--2);
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  .ticker__track {
-    display: flex;
-    width: max-content;
-  }
-  .ticker__list {
-    display: flex;
-    flex-shrink: 0;
-    list-style: none;
-    padding: 0;
-  }
-  .ticker__list li {
-    display: flex;
-    align-items: center;
-    gap: 2.5rem;
-    padding-right: 2.5rem;
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-  .ticker__star {
-    color: var(--accent);
-    font-size: 0.7em;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .ticker__track {
-      animation: marquee 32s linear infinite;
-    }
-    .ticker:hover .ticker__track {
-      animation-play-state: paused;
-    }
-  }
   @keyframes marquee {
     to {
       transform: translateX(-50%);
-    }
-  }
-
-  /* ---------- Numbers ---------- */
-  .numbers {
-    padding-block: var(--space-xl) 0;
-  }
-  .numbers__list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    list-style: none;
-    padding: 0;
-    border-top: 1px solid var(--ink);
-  }
-  .numbers__list li {
-    display: grid;
-    gap: 0.5rem;
-    padding: var(--space-m) var(--space-s) var(--space-m) 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .numbers__n {
-    font-family: var(--font-display);
-    font-size: var(--step-5);
-    font-weight: 500;
-    line-height: 0.85;
-    letter-spacing: -0.06em;
-  }
-  .numbers__n sup {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 0.45em;
-    color: var(--accent);
-    vertical-align: top;
-    margin-left: 0.05em;
-  }
-  .numbers__l {
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    max-width: 14rem;
-  }
-  @media (min-width: 56em) {
-    .numbers__list {
-      grid-template-columns: repeat(4, 1fr);
-    }
-    .numbers__list li + li {
-      padding-left: var(--space-m);
-      border-left: 1px solid var(--line);
     }
   }
 
@@ -1045,205 +900,140 @@ const jsonLd = {
     }
   }
 
-  /* ---------- Practice ---------- */
+  /* ---------- Practice: expanding panels ---------- */
   .practice .link-arrow {
     color: var(--on-dark);
   }
-  .practice__grid {
+  .panels {
     display: grid;
-    gap: var(--space-l);
-  }
-  .practice__visual {
-    display: none;
-  }
-  .practice__rows {
+    gap: var(--space-s);
     list-style: none;
     padding: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
-  .practice__row {
+  .panel__link {
     position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas:
-      'thumb main arrow'
-      'thumb price arrow';
-    align-items: center;
-    gap: 0.4rem 1.25rem;
-    padding: var(--space-m) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: clamp(24rem, 70vw, 30rem);
+    padding: clamp(1.25rem, 2.2vw, 2rem);
+    overflow: hidden;
     text-decoration: none;
+    color: var(--white);
     isolation: isolate;
   }
-  .practice__row .num {
-    display: none;
-  }
-  .practice__thumb {
-    grid-area: thumb;
-    width: 5rem;
-    overflow: hidden;
-  }
-  .practice__thumb :global(img) {
+  .panel__link :global(.panel__img) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
     width: 100%;
-    aspect-ratio: 4 / 5;
+    height: 100%;
     object-fit: cover;
+    object-position: 50% 22%;
+    transition: transform 1.6s var(--ease-out);
   }
-  .practice__main {
-    grid-area: main;
+  .panel__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.45) 0%, rgba(10, 10, 10, 0) 28%),
+      linear-gradient(0deg, rgba(10, 10, 10, 0.88) 0%, rgba(10, 10, 10, 0.25) 55%, rgba(10, 10, 10, 0) 75%);
+    transition: background-color 0.6s var(--ease);
+  }
+  .panel__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel__arrow {
     display: grid;
-    gap: 0.35rem;
-  }
-  .practice__title {
-    font-family: var(--font-display);
-    font-size: var(--step-3);
-    font-weight: 500;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
+    place-items: center;
+    width: 3rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    font-size: 1.1rem;
     transition:
       transform 0.6s var(--ease-out),
+      background-color 0.4s var(--ease),
       color 0.4s var(--ease);
   }
-  .practice__text {
-    max-width: 26rem;
-    font-size: var(--step--1);
-    color: var(--dark-soft);
+  .panel__body {
+    display: grid;
+    gap: 0.6rem;
   }
-  .practice__price {
-    grid-area: price;
+  .panel__price {
     font-family: var(--font-serif);
     font-style: italic;
     font-size: var(--step-1);
   }
-  .practice__from {
+  .panel__from {
     font-family: var(--font-sans);
     font-style: normal;
     font-size: var(--step--2);
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--dark-soft);
-    margin-right: 0.35rem;
+    color: rgba(255, 255, 255, 0.75);
+    margin-right: 0.3rem;
   }
-  .practice__arrow {
-    grid-area: arrow;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    aspect-ratio: 1;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
-    font-size: 1.1rem;
-    transition:
-      transform 0.6s var(--ease-out),
-      background-color 0.4s var(--ease),
-      color 0.4s var(--ease),
-      border-color 0.4s var(--ease);
+  .panel__title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.2rem + 2.2vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    text-wrap: balance;
   }
-  /* A navy band fills the row from the left on hover */
-  .practice__row::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.7s var(--ease-out);
+  .panel__text {
+    max-width: 24rem;
+    font-size: var(--step--1);
+    color: rgba(255, 255, 255, 0.82);
   }
-  @media (hover: hover) {
-    .practice__row:hover::before,
-    .practice__row.is-active::before {
-      transform: scaleX(1);
-    }
-    .practice__row:hover .practice__title,
-    .practice__row.is-active .practice__title {
-      transform: translateX(0.75rem);
-    }
-    .practice__row:hover .practice__arrow,
-    .practice__row.is-active .practice__arrow {
-      background: var(--white);
-      border-color: var(--white);
-      color: var(--accent);
-      transform: rotate(45deg);
-    }
+  .panel__link:hover :global(.panel__img),
+  .panel__link:focus-visible :global(.panel__img) {
+    transform: scale(1.06);
   }
-  .practice__row:focus-visible::before {
-    transform: scaleX(1);
+  .panel__link:hover .panel__arrow,
+  .panel__link:focus-visible .panel__arrow {
+    background: var(--white);
+    color: var(--accent);
+    transform: rotate(45deg);
   }
-  @media (max-width: 55.99em) {
-    .practice__title {
-      font-size: var(--step-2);
-    }
-    .practice__arrow {
-      width: 2.5rem;
-    }
-    .practice__row {
-      padding-inline: 0.5rem;
-    }
+  .panel__link:focus-visible {
+    outline-offset: 4px;
   }
 
   @media (min-width: 56em) {
-    .practice__grid {
-      grid-template-columns: 5fr 7fr;
-      gap: var(--space-xl);
-      align-items: stretch;
+    /* Three panels side by side; the one under the pointer (or focused) widens. */
+    .panels {
+      display: flex;
+      height: clamp(30rem, 40vw, 38rem);
     }
-    .practice__visual {
-      position: relative;
-      display: block;
-      min-height: 26rem;
-      overflow: hidden;
-      background: #161616;
+    .panel {
+      flex: 1 1 0;
+      min-width: 0;
+      transition: flex-grow 0.9s var(--ease-out);
     }
-    .practice__pic {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.7s var(--ease);
+    .panels:hover .panel,
+    .panels:focus-within .panel {
+      flex-grow: 0.75;
     }
-    .practice__pic :global(img) {
-      width: 100%;
+    .panels .panel:hover,
+    .panels .panel:focus-within {
+      flex-grow: 1.9;
+    }
+    .panel__link {
       height: 100%;
-      object-fit: cover;
-      transform: scale(1.08);
-      transition: transform 1.6s var(--ease-out);
     }
-    .practice__pic.is-active {
-      opacity: 1;
+    .panel__text {
+      opacity: 0.85;
+      transition: opacity 0.6s var(--ease);
     }
-    .practice__pic.is-active :global(img) {
-      transform: none;
-    }
-    .practice__pic-cap {
-      position: absolute;
-      left: 1rem;
-      bottom: 1rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: var(--radius);
-      background: rgba(10, 10, 10, 0.6);
-      backdrop-filter: blur(6px);
-      font-size: var(--step--2);
-      letter-spacing: 0.04em;
-    }
-    .practice__thumb {
-      display: none;
-    }
-    .practice__row {
-      grid-template-columns: 3rem 1fr auto auto;
-      grid-template-areas: 'num main price arrow';
-      gap: 1.5rem;
-      padding: var(--space-l) 1.25rem;
-    }
-    .practice__row .num {
-      display: block;
-      grid-area: num;
-      align-self: start;
-      padding-top: 0.6rem;
-      color: var(--dark-soft);
-    }
-    .practice__rows {
-      display: grid;
-      grid-template-rows: repeat(3, 1fr);
+    .panels:hover .panel:not(:hover) .panel__text {
+      opacity: 0;
     }
   }
 
@@ -1362,20 +1152,3 @@ const jsonLd = {
     }
   }
 </style>
-
-<script>
-  // Practice: the photo panel follows whichever service row is hovered or focused.
-  const practice = document.querySelector<HTMLElement>('[data-practice]');
-  if (practice) {
-    const rows = [...practice.querySelectorAll<HTMLElement>('[data-target]')];
-    const pics = [...practice.querySelectorAll<HTMLElement>('[data-pic]')];
-    const activate = (id: string) => {
-      pics.forEach((p) => p.classList.toggle('is-active', p.dataset.pic === id));
-      rows.forEach((r) => r.classList.toggle('is-active', r.dataset.target === id));
-    };
-    rows.forEach((r) => {
-      r.addEventListener('mouseenter', () => activate(r.dataset.target!));
-      r.addEventListener('focus', () => activate(r.dataset.target!));
-    });
-  }
-</script>

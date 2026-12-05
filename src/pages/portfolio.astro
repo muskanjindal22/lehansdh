@@ -3,6 +3,7 @@ import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Lightbox from '../components/Lightbox.astro';
 import CTA from '../components/CTA.astro';
+import PageHero from '../components/PageHero.astro';
 import { works, categories } from '../data/works';
 
 import cover from '../assets/images/portraits-people/studio-portrait-seated.jpg';
@@ -38,19 +39,20 @@ const counts = Object.fromEntries(categories.map((c) => [c, works.filter((w) => 
   image={cover}
   imageAlt={works[0].alt}
 >
-  <header class="pf-head container">
-    <p class="eyebrow" data-reveal>Portfolio</p>
-    <div class="pf-head__grid">
-      <h1 class="pf-head__title" data-reveal="lines">
-        <span class="line"><span>A quiet working</span></span>
-        <span class="line"><span><em>archive</em>.</span></span>
-      </h1>
-      <p class="lede" data-reveal style="--delay: 0.2s">
-        Selected frames across photography, portraiture, cinematography, and fine art. The archive is updated
-        frequently.
-      </p>
-    </div>
-  </header>
+  <PageHero eyebrow="Portfolio" meta={`${works.length} works · Updated frequently`} lines={['A quiet working', '<em>archive</em>.']}>
+    <p class="lede">
+      Selected frames across photography, portraiture, cinematography, and fine art. The archive is updated
+      frequently.
+    </p>
+    <dl class="ph-facts">
+      {categories.map((c) => (
+        <div>
+          <dt>{c}</dt>
+          <dd><a href={`/portfolio?filter=${c.toLowerCase()}`}>{counts[c]} works</a></dd>
+        </div>
+      ))}
+    </dl>
+  </PageHero>
 
   <div class="filters-bar">
     <div class="container filters">
@@ -114,28 +116,6 @@ const counts = Object.fromEntries(categories.map((c) => [c, works.filter((w) => 
 </BaseLayout>
 
 <style>
-  .pf-head {
-    padding-block: var(--space-xl) var(--space-l);
-  }
-  .pf-head .eyebrow {
-    margin-bottom: var(--space-m);
-  }
-  .pf-head__grid {
-    display: grid;
-    gap: var(--space-m);
-  }
-  .pf-head__title {
-    font-size: var(--step-5);
-    line-height: 0.88;
-    letter-spacing: -0.055em;
-  }
-  @media (min-width: 56em) {
-    .pf-head__grid {
-      grid-template-columns: 1.6fr 1fr;
-      align-items: end;
-    }
-  }
-
   .filters-bar {
     position: sticky;
     top: 0;

@@ -1,0 +1,73 @@
+---
+const stats = [
+  { n: '30', sup: '+', label: 'Years behind the camera' },
+  { n: '2', label: 'Published photography books' },
+  { n: '3', label: 'Selected exhibitions' },
+  { n: '5', label: 'Major publications featured in' },
+];
+---
+
+<section class="numbers container" aria-label="At a glance">
+  <ul role="list" class="numbers__list">
+    {
+      stats.map((s, i) => (
+        <li data-reveal style={`--delay:${i * 0.08}s`}>
+          <span class="numbers__n">
+            {s.n}
+            {s.sup && <sup>{s.sup}</sup>}
+          </span>
+          <span class="numbers__l">{s.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .numbers {
+    padding-block: var(--space-xl) 0;
+  }
+  .numbers__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .numbers__list li {
+    display: grid;
+    gap: 0.5rem;
+    padding: var(--space-m) var(--space-s) var(--space-m) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .numbers__n {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+  .numbers__n sup {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.45em;
+    color: var(--accent);
+    vertical-align: top;
+    margin-left: 0.05em;
+  }
+  .numbers__l {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    max-width: 14rem;
+  }
+  @media (min-width: 56em) {
+    .numbers__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .numbers__list li + li {
+      padding-left: var(--space-m);
+      border-left: 1px solid var(--line);
+    }
+  }
+</style>
