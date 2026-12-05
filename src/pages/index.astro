@@ -14,6 +14,8 @@ import pavilion from '../assets/images/homes-gardens/jewish-center-east-hampton.
 import pinhole from '../assets/images/art-books/pinhole-seascape-figures.jpg';
 import kiss from '../assets/images/weddings-engagements/candlelit-kiss.jpg';
 import session from '../assets/images/portraits-people/portrait-session.jpg';
+import studioSeated from '../assets/images/portraits-people/studio-portrait-seated.jpg';
+import character from '../assets/images/portraits-people/character-portrait-2024.jpg';
 import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
 import theseHamptons from '../assets/images/art-books/these-hamptons-book-cover.jpg';
 import villageBeaches from '../assets/images/art-books/village-beaches-book-cover.jpg';
@@ -102,21 +104,27 @@ const jsonLd = {
         <p class="hero__loc">New York, NY <span aria-hidden="true">—</span> Est. Boston</p>
       </div>
 
-      <h1 class="hero__title" id="hero-title">
-        <span class="line"><span>Exceptional</span></span>
-        <span class="line hero__indent"><span>photography,</span></span>
-        <span class="line"><span>held in <em>frame</em>.</span></span>
-      </h1>
+      <div class="hero__grid">
+        <h1 class="hero__title" id="hero-title">
+          <span class="line"><span>Exceptional</span></span>
+          <span class="line"><span>photography,</span></span>
+          <span class="line"><span>held in <em>frame</em>.</span></span>
+        </h1>
 
-      <div class="hero__intro">
-        <p class="hero__lede">
-          A multidisciplinary practice across photography including portraiture, product and commercial, event,
-          cinematography and fine art prints.
-        </p>
-        <div class="btn-row">
-          <a class="btn" href="/portfolio">View portfolio</a>
-          <a class="btn btn--ghost" href="/services">See services</a>
-        </div>
+        <aside class="hero__aside" aria-label="Introduction">
+          <p class="hero__lede">
+            A multidisciplinary practice across photography including portraiture, product and commercial, event,
+            cinematography and fine art prints.
+          </p>
+          <div class="btn-row">
+            <a class="btn" href="/portfolio">View portfolio</a>
+            <a class="btn btn--ghost" href="/services">See services</a>
+          </div>
+          <dl class="hero__facts">
+            <div><dt>Published in</dt><dd>Vogue, Vanity Fair, NYT Style</dd></div>
+            <div><dt>Author of</dt><dd><cite>These Hamptons</cite>, <cite>Village Beaches</cite></dd></div>
+          </dl>
+        </aside>
       </div>
     </div>
 
@@ -178,24 +186,72 @@ const jsonLd = {
     </div>
   </section>
 
+  <!-- ============ Numbers ============ -->
+  <section class="numbers container" aria-label="At a glance">
+    <ul role="list" class="numbers__list">
+      <li data-reveal><span class="numbers__n">30<sup>+</sup></span><span class="numbers__l">Years behind the camera</span></li>
+      <li data-reveal style="--delay:0.08s"><span class="numbers__n">2</span><span class="numbers__l">Published photography books</span></li>
+      <li data-reveal style="--delay:0.16s"><span class="numbers__n">3</span><span class="numbers__l">Selected exhibitions</span></li>
+      <li data-reveal style="--delay:0.24s"><span class="numbers__n">5</span><span class="numbers__l">Major publications featured in</span></li>
+    </ul>
+  </section>
+
   <!-- ============ Work with Phillip ============ -->
   <section class="section intro" aria-labelledby="work-with-title">
     <div class="container intro__grid">
-      <p class="eyebrow" data-reveal>Work with Phillip</p>
-      <h2 id="work-with-title" class="intro__title" data-reveal="lines">
-        <span class="line"><span>Book a session or</span></span>
-        <span class="line"><span>commission <em>new work.</em></span></span>
-      </h2>
-      <div class="intro__body" data-reveal style="--delay: 0.15s">
-        <p class="lede">
+      <div class="intro__media">
+        <figure class="intro__main" data-reveal="image">
+          <Image
+            src={studioSeated}
+            alt={workFor(studioSeated).alt}
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 56em) 40vw, 90vw"
+            loading="lazy"
+            decoding="async"
+            quality={70}
+          />
+        </figure>
+        <figure class="intro__inset" data-reveal="image" style="--delay: 0.25s">
+          <Image
+            src={character}
+            alt={workFor(character).alt}
+            widths={[320, 480, 640]}
+            sizes="(min-width: 56em) 16vw, 40vw"
+            loading="lazy"
+            decoding="async"
+            quality={68}
+          />
+        </figure>
+        <span class="intro__tag" aria-hidden="true">Studio portrait — 2024</span>
+      </div>
+      <div class="intro__body">
+        <p class="eyebrow" data-reveal>Work with Phillip</p>
+        <h2 id="work-with-title" class="intro__title" data-reveal="lines">
+          <span class="line"><span>Book a session or</span></span>
+          <span class="line"><span>commission <em>new work.</em></span></span>
+        </h2>
+        <p class="lede" data-reveal>
           Event photography, portrait sessions, commissioned cinematography, and fine art prints — personal to each
           client.
         </p>
-        <div class="btn-row">
+        <ul role="list" class="intro__links" data-reveal>
+          {
+            services.map((s, i) => (
+              <li>
+                <a href={`/services#${s.id}`}>
+                  <span class="num">{pad(i + 1)}</span>
+                  <span class="intro__link-label">{s.short}</span>
+                  <span class="intro__link-from">From {s.from}</span>
+                  <span class="intro__link-arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="intro__actions" data-reveal>
           <a class="btn" href="/contact">Inquire</a>
-          <a class="btn btn--ghost" href="/services">See services</a>
+          <p class="intro__phone">Contact Us: <a href={site.phone.href}>{site.phone.display}</a></p>
         </div>
-        <p class="intro__phone">Contact Us: <a href={site.phone.href}>{site.phone.display}</a></p>
       </div>
     </div>
   </section>
@@ -405,12 +461,51 @@ const jsonLd = {
     text-transform: uppercase;
     color: var(--muted);
   }
-  .hero__title {
+  .hero__grid {
+    display: grid;
+    gap: var(--space-l);
     margin-top: var(--space-l);
-    font-size: clamp(3.2rem, 0.8rem + 11.2vw, 13rem);
+  }
+  .hero__title {
+    font-size: clamp(3.1rem, 0.4rem + 10.4vw, 11.5rem);
     font-weight: 500;
     line-height: 0.9;
     letter-spacing: -0.06em;
+  }
+  .hero__aside {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .hero__facts {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .hero__facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+  }
+  .hero__facts dt {
+    color: var(--muted);
+  }
+  .hero__facts dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+  }
+  .hero__facts cite {
+    font-style: normal;
+  }
+  @media (min-width: 64em) {
+    .hero__grid {
+      grid-template-columns: 1fr minmax(18rem, 24rem);
+      gap: var(--space-xl);
+      align-items: end;
+    }
   }
   .hero__title .line {
     display: block;
@@ -425,25 +520,11 @@ const jsonLd = {
     letter-spacing: -0.04em;
     padding-right: 0.04em;
   }
-  .hero__indent {
-    padding-left: 12vw;
-  }
-  .hero__intro {
-    display: grid;
-    gap: var(--space-m);
-    margin-top: var(--space-l);
-  }
   .hero__lede {
     max-width: 30rem;
     font-size: var(--step-1);
     line-height: 1.5;
     color: var(--ink-soft);
-  }
-  @media (min-width: 56em) {
-    .hero__intro {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .js .hero__title .line > span {
@@ -455,7 +536,7 @@ const jsonLd = {
     .js .hero__title .line:nth-child(3) > span {
       animation-delay: 0.2s;
     }
-    .js .hero__intro,
+    .js .hero__aside,
     .js .hero__meta {
       animation: fade 1.2s 0.45s var(--ease-out) both;
     }
@@ -513,6 +594,11 @@ const jsonLd = {
     margin-top: var(--space-xl);
     align-items: start;
   }
+  @media (min-width: 64em) {
+    .hero__frames {
+      margin-top: var(--space-l);
+    }
+  }
   .hero__frame figcaption {
     display: flex;
     gap: 0.75rem;
@@ -569,7 +655,7 @@ const jsonLd = {
   .badge {
     position: absolute;
     z-index: 3;
-    top: -4.5rem;
+    top: -2rem;
     left: calc(5 / 12 * 100% - 3.5rem);
     display: grid;
     place-items: center;
@@ -673,12 +759,103 @@ const jsonLd = {
     }
   }
 
+  /* ---------- Numbers ---------- */
+  .numbers {
+    padding-block: var(--space-xl) 0;
+  }
+  .numbers__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .numbers__list li {
+    display: grid;
+    gap: 0.5rem;
+    padding: var(--space-m) var(--space-s) var(--space-m) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .numbers__n {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+  .numbers__n sup {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.45em;
+    color: var(--accent);
+    vertical-align: top;
+    margin-left: 0.05em;
+  }
+  .numbers__l {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    max-width: 14rem;
+  }
+  @media (min-width: 56em) {
+    .numbers__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .numbers__list li + li {
+      padding-left: var(--space-m);
+      border-left: 1px solid var(--line);
+    }
+  }
+
   /* ---------- Intro ---------- */
   .intro__grid {
     display: grid;
-    gap: var(--space-m);
+    gap: var(--space-xl);
+    align-items: center;
   }
-  .intro__grid .eyebrow {
+  .intro__media {
+    position: relative;
+    padding-bottom: 14%;
+  }
+  .intro__main {
+    width: 80%;
+    overflow: hidden;
+  }
+  .intro__main :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .intro__inset {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 42%;
+    overflow: hidden;
+    border: clamp(0.4rem, 0.8vw, 0.75rem) solid var(--white);
+  }
+  .intro__inset :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+  .intro__tag {
+    position: absolute;
+    left: calc(80% + 0.75rem);
+    top: 0;
+    writing-mode: vertical-rl;
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .intro__body {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+  .intro__body .eyebrow {
     margin: 0;
   }
   .intro__title {
@@ -686,11 +863,54 @@ const jsonLd = {
     line-height: 0.95;
     letter-spacing: -0.05em;
   }
-  .intro__body {
+  .intro__links {
+    width: 100%;
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .intro__links a {
     display: grid;
+    grid-template-columns: 2.5rem 1fr auto auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition:
+      padding 0.5s var(--ease-out),
+      background-color 0.4s var(--ease);
+  }
+  .intro__links .num {
+    color: var(--accent);
+  }
+  .intro__link-label {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .intro__link-from {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .intro__link-arrow {
+    color: var(--accent);
+    transition: transform 0.5s var(--ease-out);
+  }
+  .intro__links a:hover {
+    padding-inline: 0.75rem;
+    background: var(--bg-alt);
+  }
+  .intro__links a:hover .intro__link-arrow {
+    transform: rotate(45deg);
+  }
+  .intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-m);
-    justify-items: start;
-    margin-top: var(--space-s);
   }
   .intro__phone {
     font-size: var(--step--1);
@@ -703,15 +923,8 @@ const jsonLd = {
   }
   @media (min-width: 56em) {
     .intro__grid {
-      grid-template-columns: 1fr 1fr;
-      column-gap: var(--space-xl);
-    }
-    .intro__grid .eyebrow {
-      grid-column: 1 / -1;
-    }
-    .intro__body {
-      margin-top: 0;
-      align-self: end;
+      grid-template-columns: 1fr 1.05fr;
+      gap: var(--space-2xl);
     }
   }
 

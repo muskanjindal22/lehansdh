@@ -55,18 +55,28 @@ const { bodyClass, ...seo } = Astro.props;
       // (the CSS only hides [data-reveal] inside a no-preference media query).
       const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if (els.length && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        // A clip-path wipe hides its element entirely, and the browser then never reports it as
+        // intersecting. So image reveals are watched through their parent instead.
+        const targets = new Map<Element, HTMLElement[]>();
         const io = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
+                targets.get(entry.target)?.forEach((t) => t.classList.add('is-visible'));
                 io.unobserve(entry.target);
               }
             }
           },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0 },
         );
-        els.forEach((el) => io.observe(el));
+        els.forEach((el) => {
+          const watch = el.dataset.reveal === 'image' && el.parentElement ? el.parentElement : el;
+          if (!targets.has(watch)) {
+            targets.set(watch, []);
+            io.observe(watch);
+          }
+          targets.get(watch)!.push(el);
+        });
       } else {
         els.forEach((el) => el.classList.add('is-visible'));
       }
