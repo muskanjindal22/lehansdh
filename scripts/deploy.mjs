@@ -10,7 +10,7 @@
  * hashed assets don't pile up. It never touches anything outside DEPLOY_PATH.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { copyFileSync, existsSync } from 'node:fs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
@@ -27,6 +27,10 @@ if (!existsSync('dist/index.html')) {
   console.error('No build found. Run `npm run build` first.');
   process.exit(1);
 }
+// DreamHost needs the Apache config. It lives outside public/ because Spacefast
+// rejects .htaccess, so add it to the build here.
+copyFileSync('deploy/dreamhost/.htaccess', 'dist/.htaccess');
+
 if (DEPLOY_PATH === '/' || DEPLOY_PATH.split('/').filter(Boolean).length < 2) {
   console.error(`Refusing to deploy to "${DEPLOY_PATH}": use the full domain folder, e.g. /home/user/lehans.com`);
   process.exit(1);

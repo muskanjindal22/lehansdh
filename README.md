@@ -2,6 +2,7 @@
 
 A static Astro site for Phillip Lehans, a photographer, artist, author and art advisor. It replaces the old site builder version of lehans.com.
 
+- **Spacefast preview:** https://remote-feed.space.fast (builds automatically on every push to `claude/beautiful-heisenberg-fozqw5`; the contact form doesn't send there because it needs PHP)
 - **Staging:** https://lehans.dreamhosters.com
 - **Production:** https://lehans.com
 - **Hosting:** DreamHost shared hosting (Apache + PHP). The site is plain static files plus one PHP script for the contact form.
@@ -24,7 +25,8 @@ The first build takes about 3 minutes because it makes AVIF/WebP/JPEG versions o
 | Script                 | What it does                                                |
 | ---------------------- | ----------------------------------------------------------- |
 | `npm run dev`          | Local dev server with hot reload                            |
-| `npm run build`        | Production build into `dist/`                               |
+| `npm run build`        | Production build into `dist/` (what Spacefast runs)         |
+| `npm run build:dreamhost` | Build + add the Apache `.htaccess` for DreamHost         |
 | `npm run preview`      | Serve the built `dist/` folder                              |
 | `npm run check`        | Type-check `.astro` and `.ts` files                         |
 | `npm run fetch-images` | Re-download the original photos (`-- --force` to overwrite) |
@@ -35,8 +37,9 @@ The first build takes about 3 minutes because it makes AVIF/WebP/JPEG versions o
 ## Project structure
 
 ```
+├── deploy/dreamhost/
+│   └── .htaccess              HTTPS, strip www, redirects, clean URLs, caching, 404
 ├── public/
-│   ├── .htaccess              HTTPS, strip www, redirects, clean URLs, caching, 404
 │   ├── contact.php            Contact form handler (mail() → info@lehans.com)
 │   ├── favicon.svg
 │   └── robots.txt
@@ -122,10 +125,12 @@ The layout adapts to the number of photos: one photo is shown large like a frame
 ### 1. Build
 
 ```bash
-npm run build
+npm run build:dreamhost
 ```
 
-Everything the server needs is in `dist/`, including `.htaccess` and `contact.php`.
+Everything the server needs is in `dist/`, including `contact.php`. This also copies in `.htaccess` from `deploy/dreamhost/`. (`npm run deploy` adds it too, so it can't be forgotten.)
+
+> `.htaccess` is kept out of `public/` because Spacefast rejects it (`static_control_file_not_supported`). Plain `npm run build` gives a clean `dist/` that Spacefast accepts.
 
 ### 2. Upload
 
@@ -144,7 +149,7 @@ rsync -avz --delete --exclude=.well-known/ dist/ USER@HOST:/home/USER/lehans.dre
 ```
 
 **Option C: SFTP client** (Cyberduck, Transmit, FileZilla)
-Connect over SFTP to your DreamHost server and upload the *contents* of `dist/` (not the folder itself) into the domain's folder, e.g. `/home/USER/lehans.com/`. Make sure hidden files are shown so `.htaccess` is uploaded too.
+Run `npm run build:dreamhost` first, then connect over SFTP to your DreamHost server and upload the *contents* of `dist/` (not the folder itself) into the domain's folder, e.g. `/home/USER/lehans.com/`. Make sure hidden files are shown so `.htaccess` is uploaded too.
 
 > The domain's user needs SSH/SFTP enabled in the DreamHost panel (**Websites → SFTP Users & Files**).
 

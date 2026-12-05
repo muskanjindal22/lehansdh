@@ -1,6 +1,7 @@
 # ============================================================================
 # lehans.com: Apache config for DreamHost shared hosting
-# Copied into dist/ by `npm run build`. Upload it with the rest of dist/.
+# Not in public/ because Spacefast rejects .htaccess. `npm run build:dreamhost`
+# and `npm run deploy` copy it into dist/ for DreamHost.
 # ============================================================================
 
 Options -Indexes -MultiViews
