@@ -1,0 +1,96 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import CTA from '../components/CTA.astro';
+
+interface Props {
+  gallery: CollectionEntry<'galleries'>;
+  prev: CollectionEntry<'galleries'>;
+  next: CollectionEntry<'galleries'>;
+}
+
+const { gallery, prev, next } = Astro.props;
+const { title, intro, description, cover, coverAlt, images } = gallery.data;
+const count = images.length;
+---
+
+<BaseLayout title={title} description={description} image={cover} imageAlt={coverAlt}>
+  <header class="gallery-head container">
+    <span class="eyebrow">Selected work</span>
+    <h1>{title}</h1>
+    <Fragment set:html="<!-- TODO client copy -->" />
+    <p class="lede">{intro}</p>
+    <p class="gallery-head__count">{count} {count === 1 ? 'photograph' : 'photographs'}</p>
+  </header>
+
+  <div class="container gallery-body">
+    <Gallery images={images} label={`${title} photographs`} />
+  </div>
+
+  <nav class="pager container" aria-label="More work">
+    <a class="pager__link pager__link--prev" href={`/${prev.id}`} rel="prev">
+      <span class="eyebrow">Previous</span>
+      <span class="pager__title">{prev.data.title}</span>
+    </a>
+    <a class="pager__link pager__link--next" href={`/${next.id}`} rel="next">
+      <span class="eyebrow">Next</span>
+      <span class="pager__title">{next.data.title}</span>
+    </a>
+  </nav>
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .gallery-head {
+    padding-block: var(--space-xl) var(--space-l);
+    display: grid;
+    gap: var(--space-s);
+  }
+  .gallery-head .eyebrow {
+    margin: 0;
+  }
+  .gallery-head__count {
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .gallery-body {
+    padding-bottom: var(--space-2xl);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line);
+    margin-bottom: var(--space-xl);
+  }
+  .pager__link {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--space-l) 0;
+    text-decoration: none;
+  }
+  .pager__link .eyebrow {
+    margin: 0;
+  }
+  .pager__link--next {
+    text-align: right;
+    border-left: 1px solid var(--line);
+  }
+  .pager__title {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .pager__link--prev .pager__title::before {
+    content: '← ';
+  }
+  .pager__link--next .pager__title::after {
+    content: ' →';
+  }
+  .pager__link:hover .pager__title {
+    font-style: italic;
+  }
+</style>

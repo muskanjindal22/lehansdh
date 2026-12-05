@@ -1,0 +1,354 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, inquiryTypes } from '../data/site';
+import studio from '../assets/images/about/gallery-exhibition.jpg';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Commission Phillip Lehans for events, portraits, fine art prints, editorial work or cinematography. Call 508.353.0504 or send an inquiry."
+  image={studio}
+  imageAlt="A white gallery with a large framed seascape print by Phillip Lehans on the wall"
+>
+  <section class="container contact-head">
+    <span class="eyebrow">Contact</span>
+    <h1>Tell me about the project.</h1>
+    <p class="lede">
+      Inquiries are welcome for events, portraits, prints, editorial commissions and commissioned cinematography. I read
+      every message myself.
+    </p>
+  </section>
+
+  <section class="container contact-grid" aria-label="Contact options">
+    <div class="form-wrap">
+      <h2 class="form-title" id="form-title">Commission inquiry</h2>
+
+      <div class="notice notice--error" id="form-error" role="alert" tabindex="-1" data-form-error>
+        <p>
+          <strong>Sorry, your message didn’t send.</strong>
+          <span data-form-error-text>Please check the required fields and try again, or email
+          <a href={`mailto:${site.email}`}>{site.email}</a> directly.</span>
+        </p>
+      </div>
+
+      <div class="notice notice--success" role="status" tabindex="-1" hidden data-form-success>
+        <h3>Thank you. Your message is on its way.</h3>
+        <p>I’ll be in touch personally, usually within two business days.</p>
+      </div>
+
+      <form
+        class="form"
+        action="/contact.php"
+        method="post"
+        aria-labelledby="form-title"
+        data-contact-form
+      >
+        <div class="field">
+          <label for="name">Name <span aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="email">Email <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="200" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="optional">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" />
+        </div>
+        <div class="field">
+          <label for="type">Inquiry type</label>
+          <div class="select">
+            <select id="type" name="type" data-type-select>
+              {inquiryTypes.map((t) => <option value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="field field--full">
+          <label for="message">Tell me about the project <span aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
+        </div>
+
+        <!-- Spam protection: humans never see or fill this field. -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="ts" value="" data-ts />
+
+        <p class="form__note"><span aria-hidden="true">*</span> Required</p>
+        <div class="field--full">
+          <button class="btn" type="submit" data-submit>Send inquiry</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="contact-aside" aria-labelledby="direct-title">
+      <figure>
+        <Image
+          src={studio}
+          alt="A bright white gallery with wooden floors, where a large framed pinhole seascape by Phillip Lehans hangs on the long wall."
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 56em) 35vw, 100vw"
+          loading="lazy"
+          decoding="async"
+          quality={76}
+        />
+      </figure>
+      <h2 class="eyebrow" id="direct-title">Direct</h2>
+      <dl class="direct">
+        <div>
+          <dt>Phone</dt>
+          <dd><a href={site.phone.href}>{site.phone.display}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+        <div>
+          <dt>Instagram</dt>
+          <dd>
+            <a href={site.instagram.url} target="_blank" rel="me noopener">
+              {site.instagram.handle}<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>Studio</dt>
+          <dd>{site.location.city}, {site.location.region}</dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-head {
+    padding-block: var(--space-xl) var(--space-l);
+    display: grid;
+    gap: var(--space-s);
+  }
+  .contact-head .eyebrow {
+    margin: 0;
+  }
+  .contact-grid {
+    display: grid;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-2xl);
+  }
+  @media (min-width: 56em) {
+    .contact-grid {
+      grid-template-columns: 7fr 4fr;
+      gap: var(--space-xl) clamp(3rem, 6vw, 6rem);
+    }
+  }
+  .form-title {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-m);
+  }
+  .form {
+    display: grid;
+    gap: var(--space-m);
+  }
+  @media (min-width: 40em) {
+    .form {
+      grid-template-columns: 1fr 1fr;
+    }
+    .field--full,
+    .form__note {
+      grid-column: 1 / -1;
+    }
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  label {
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .optional {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid #8a857c; /* 3.5:1 against --surface for non-text contrast */
+    border-radius: var(--radius);
+    background: var(--surface);
+    line-height: 1.4;
+    transition: border-color 0.2s;
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--ink);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--focus);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 10rem;
+  }
+  .select {
+    position: relative;
+  }
+  .select select {
+    appearance: none;
+    padding-right: 2.5rem;
+  }
+  .select::after {
+    content: '';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .form__note {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .notice {
+    margin-bottom: var(--space-m);
+    padding: var(--space-s) var(--space-m);
+    border-left: 3px solid;
+  }
+  .notice--error {
+    display: none;
+    border-color: #9b2c2c;
+    background: #f6e7e4;
+    color: #5f1a1a;
+  }
+  /* Shown without JS when contact.php redirects to /contact?error=1#form-error */
+  .notice--error:target,
+  .notice--error.is-shown {
+    display: block;
+  }
+  .notice--success {
+    border-color: var(--accent);
+    background: var(--surface);
+    padding: var(--space-l) var(--space-m);
+  }
+  .notice--success h3 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-xs);
+  }
+  .contact-aside {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .contact-aside .eyebrow {
+    margin: 0;
+  }
+  .contact-aside :global(img) {
+    width: 100%;
+  }
+  .direct {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .direct dt {
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .direct dd {
+    margin: 0;
+    font-variant-numeric: lining-nums;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+  }
+  .direct a {
+    text-decoration: none;
+  }
+  .direct a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')!;
+  const select = form.querySelector<HTMLSelectElement>('[data-type-select]')!;
+  const ts = form.querySelector<HTMLInputElement>('[data-ts]')!;
+  const error = document.querySelector<HTMLElement>('[data-form-error]')!;
+  const errorText = document.querySelector<HTMLElement>('[data-form-error-text]')!;
+  const success = document.querySelector<HTMLElement>('[data-form-success]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+
+  // Time-to-submit check: the server rejects anything sent within a few seconds of page load.
+  ts.value = String(Math.floor(Date.now() / 1000));
+
+  // Preselect the inquiry type from ?type= (links from the services cards).
+  const params = new URLSearchParams(location.search);
+  const type = params.get('type');
+  if (type && [...select.options].some((o) => o.value === type)) select.value = type;
+
+  // Error codes from contact.php when the form was sent without JavaScript.
+  const errors: Record<string, string> = {
+    missing: 'Please add your name and a few words about the project.',
+    email: 'Please check your email address.',
+    phone: 'Please check your phone number.',
+    timing: 'That was a little quick. Please wait a moment and try again.',
+    links: 'Please remove some of the links from your message.',
+    rate: 'Too many messages from this connection. Please try again later.',
+    send: 'The message could not be sent right now.',
+  };
+  const code = params.get('error');
+  if (code) {
+    if (errors[code]) errorText.textContent = `${errors[code]} You can also email info@lehans.com directly.`;
+    error.classList.add('is-shown');
+  }
+
+  // Progressive enhancement: send with fetch and show the reply inline.
+  form.addEventListener('submit', async (e) => {
+    if (!form.checkValidity()) return;
+    e.preventDefault();
+    error.classList.remove('is-shown');
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong.');
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
+    } catch (err) {
+      errorText.textContent = `${(err as Error).message} You can also email info@lehans.com directly.`;
+      error.classList.add('is-shown');
+      error.focus();
+      submit.disabled = false;
+      submit.textContent = 'Send inquiry';
+    }
+  });
+</script>

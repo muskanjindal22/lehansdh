@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTA from '../components/CTA.astro';
+import { site } from '../data/site';
+
+import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
+import atWork from '../assets/images/about/phillip-lehans-at-work.jpg';
+
+const exhibitions = [
+  { venue: 'Massachusetts State House', note: 'State collection program.' },
+  { venue: 'Worcester Art Museum', note: 'Group exhibition of contemporary Massachusetts fine art photography.' },
+  { venue: 'Guild Hall, East Hampton', note: 'Large-format prints shown alongside editorial documentary work.' },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Boston-born, New York-based photographer, artist, author and art advisor Phillip Lehans. Published in Vogue, Vanity Fair and The New York Times; exhibited at Guild Hall and the Worcester Art Museum."
+  image={portrait}
+  imageAlt="Black and white portrait of Phillip Lehans"
+  type="profile"
+>
+  <section class="about-hero container">
+    <div class="about-hero__text">
+      <span class="eyebrow">About</span>
+      <h1>A photographer who still believes in looking.</h1>
+    </div>
+    <figure class="about-hero__portrait">
+      <Image
+        src={portrait}
+        alt="Black and white portrait of Phillip Lehans, arms folded, in a light long-sleeved top, photographed outdoors against dark foliage."
+        widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 56em) 40vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        quality={78}
+      />
+    </figure>
+  </section>
+
+  <section class="section section--tight" aria-label="Biography">
+    <div class="container bio">
+      <div class="prose" data-reveal>
+        <p class="lede">
+          Born in Boston and based in New York, Phillip Lehans is a photographer, artist, author and art advisor. He
+          graduated from UMass Amherst and the Hallmark Institute of Photography, and has spent more than three decades
+          working between documentary and editorial photography.
+        </p>
+        <p>
+          Alongside his photography he takes on commissioned cinematography, collaborating on documentaries and
+          independent films, and advises private collectors, institutions and brands on building and presenting art.
+        </p>
+        <p>
+          Each year he accepts a small number of event, portrait and editorial commissions, so that every one gets
+          his full attention.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="published-title">
+    <div class="container facts">
+      <div class="fact" data-reveal>
+        <span class="eyebrow">Press</span>
+        <h2 id="published-title">Published in</h2>
+        <ul role="list" class="fact__list">
+          {site.press.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+
+      <div class="fact" data-reveal>
+        <span class="eyebrow">Author</span>
+        <h2>Books</h2>
+        <ul role="list" class="fact__list fact__list--detail">
+          {
+            site.books.map((b) => (
+              <li>
+                <a href={b.url} target="_blank" rel="noopener">
+                  <cite>{b.title}</cite> ({b.year})<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+                <p>{b.blurb}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="fact" data-reveal>
+        <span class="eyebrow">Exhibitions</span>
+        <h2>Shown at</h2>
+        <ul role="list" class="fact__list fact__list--detail">
+          {
+            exhibitions.map((e) => (
+              <li>
+                <strong>{e.venue}</strong>
+                <p>{e.note}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Phillip at work">
+    <figure class="container at-work" data-reveal>
+      <Image
+        src={atWork}
+        alt="Phillip Lehans stands at the top of a tall stepladder among pine trees, photographing with a camera raised to his eye."
+        widths={[640, 960, 1280, 1600, 2000]}
+        sizes="(min-width: 82rem) 82rem, 100vw"
+        loading="lazy"
+        decoding="async"
+        quality={76}
+      />
+      <figcaption>Finding the angle. Phillip at work on location.</figcaption>
+    </figure>
+  </section>
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .about-hero {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-xl);
+    align-items: end;
+  }
+  .about-hero h1 {
+    max-width: 14ch;
+  }
+  .about-hero__portrait :global(img) {
+    width: 100%;
+  }
+  @media (min-width: 56em) {
+    .about-hero {
+      grid-template-columns: 7fr 5fr;
+    }
+    .about-hero__text {
+      padding-bottom: var(--space-l);
+    }
+  }
+  .bio {
+    display: grid;
+  }
+  @media (min-width: 56em) {
+    .bio .prose {
+      margin-left: calc(7 / 12 * 100% - 20rem);
+      max-width: 40rem;
+    }
+  }
+  .facts {
+    display: grid;
+    gap: var(--space-xl) var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .fact h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-m);
+  }
+  .fact__list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+  }
+  .fact__list--detail {
+    gap: var(--space-m);
+  }
+  .fact__list--detail strong,
+  .fact__list--detail a {
+    font-weight: 500;
+  }
+  .fact__list--detail p {
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    color: var(--ink-soft);
+    margin-top: 0.2rem;
+  }
+  .at-work :global(img) {
+    width: 100%;
+  }
+  .at-work figcaption {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+</style>

@@ -1,0 +1,514 @@
+---
+import { Picture, Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTA from '../components/CTA.astro';
+import { site, services } from '../data/site';
+
+import hero from '../assets/images/art-books/pinhole-seascape-figures.jpg';
+import portrait from '../assets/images/about/phillip-lehans-portrait.jpg';
+import theseHamptons from '../assets/images/art-books/these-hamptons-book-cover.jpg';
+import villageBeaches from '../assets/images/art-books/village-beaches-book-cover.jpg';
+
+const portraitUrl = new URL((await getImage({ src: portrait, width: 1200, format: 'jpg' })).src, site.url).href;
+const galleries = (await getCollection('galleries')).sort((a, b) => a.data.order - b.data.order);
+const bookCovers = { 'These Hamptons': theseHamptons, 'Village Beaches': villageBeaches } as const;
+
+const heroAlt =
+  "Soft-focus pinhole seascape at dusk by Phillip Lehans, sea and sky in pale blues and pinks, with two small red-clad figures at the water's edge.";
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${site.url}/#person`,
+      name: 'Phillip Lehans',
+      alternateName: 'Phillip Andrew Lehans',
+      url: site.url,
+      image: portraitUrl,
+      jobTitle: 'Photographer, Artist, Author and Art Advisor',
+      birthPlace: { '@type': 'Place', name: 'Boston, Massachusetts' },
+      alumniOf: [
+        { '@type': 'CollegeOrUniversity', name: 'University of Massachusetts Amherst' },
+        { '@type': 'EducationalOrganization', name: 'Hallmark Institute of Photography' },
+      ],
+      email: `mailto:${site.email}`,
+      telephone: site.phone.e164,
+      sameAs: [site.instagram.url],
+      worksFor: { '@id': `${site.url}/#business` },
+    },
+    {
+      '@type': ['ProfessionalService', 'LocalBusiness'],
+      '@id': `${site.url}/#business`,
+      name: 'Phillip Lehans Photography',
+      description: site.description,
+      url: site.url,
+      image: portraitUrl,
+      email: site.email,
+      telephone: site.phone.e164,
+      priceRange: '$$$',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: site.location.city,
+        addressRegion: site.location.region,
+        addressCountry: site.location.country,
+      },
+      areaServed: ['New York', 'The Hamptons', 'Boston'],
+      founder: { '@id': `${site.url}/#person` },
+      sameAs: [site.instagram.url],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Photography services',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, description: s.body },
+          priceSpecification: {
+            '@type': 'PriceSpecification',
+            minPrice: Number(s.from.replace(/[^0-9]/g, '')),
+            priceCurrency: 'USD',
+          },
+        })),
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout bodyClass="home">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <Picture
+      class="hero__img"
+      src={hero}
+      alt={heroAlt}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1600, 2000]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      quality={78}
+    />
+    <div class="hero__content container">
+      <h1 id="hero-title">Exceptional photography, held in frame.</h1>
+      <div class="btn-row">
+        <a class="btn btn--light" href="/contact">Inquire</a>
+        <a class="btn btn--ghost-light" href="#work">View work</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Practice -->
+  <section class="section practice" aria-labelledby="practice-title">
+    <div class="container practice__grid">
+      <div data-reveal>
+        <span class="eyebrow">Practice</span>
+        <h2 id="practice-title">Over three decades of looking closely.</h2>
+      </div>
+      <div class="prose" data-reveal>
+        <p class="lede">
+          Phillip Lehans is an artist, photographer and cinematographer working across portraiture, fine art and
+          photojournalism.
+        </p>
+        <p>
+          His photographs have been published in <em>Vogue</em>, <em>Vanity Fair</em> and <em>The New York Times</em>,
+          and he still makes every picture the same way he made the first: by paying attention.
+        </p>
+        <p><a class="link-arrow" href="/about">About Phillip</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Work grid -->
+  <section class="section section--tight work" id="work" aria-labelledby="work-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Selected work</span>
+        <h2 id="work-title">Seven bodies of work.</h2>
+      </div>
+      <ul class="work-grid" role="list">
+        {
+          galleries.map((g, i) => (
+            <li class={`work-tile work-tile--${i + 1}`} data-reveal>
+              <a href={`/${g.id}`}>
+                <div class="work-tile__media">
+                  <Image
+                    src={g.data.cover}
+                    alt=""
+                    widths={[360, 540, 720, 900, 1080, 1280]}
+                    sizes={`(min-width: 62em) ${[0, 1, 5, 6].includes(i) ? 50 : 34}vw, (min-width: 40em) ${i === 0 ? 100 : 50}vw, 100vw`}
+                    loading="lazy"
+                    decoding="async"
+                    quality={70}
+                  />
+                </div>
+                <span class="work-tile__label">
+                  <span class="work-tile__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span class="work-tile__title">{g.data.title}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Services -->
+  <section class="section section--alt" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Work with Phillip</span>
+        <h2 id="services-title">Three ways to work together.</h2>
+      </div>
+      <ul class="services" role="list">
+        {
+          services.map((s) => (
+            <li class="service" data-reveal>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+              <p class="service__price">
+                <span>From</span> {s.from}
+              </p>
+              <a class="link-arrow" href={`/contact?type=${s.type}`}>
+                Inquire<span class="visually-hidden"> about {s.title.toLowerCase()}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Books -->
+  <section class="section books" aria-labelledby="books-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Author</span>
+        <h2 id="books-title">Two books on place and light.</h2>
+      </div>
+      <ul class="books__list" role="list">
+        {
+          site.books.map((b) => (
+            <li class="book" data-reveal>
+              <a href={b.url} target="_blank" rel="noopener">
+                <div class="book__cover">
+                  <Image
+                    src={bookCovers[b.title]}
+                    alt={`Cover of ${b.title} by Phillip Andrew Lehans`}
+                    widths={[360, 560, 800]}
+                    sizes="(min-width: 48em) 30vw, 80vw"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <h3>
+                  <cite>{b.title}</cite> <span class="book__year">{b.year}</span>
+                </h3>
+                <p>{b.blurb}</p>
+                <span class="link-arrow">
+                  Buy on Amazon<span class="visually-hidden"> (opens in a new tab)</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Press -->
+  <section class="press" aria-labelledby="press-title">
+    <div class="container press__inner">
+      <h2 class="eyebrow" id="press-title">Published in</h2>
+      <ul role="list" class="press__list">
+        {site.press.map((p) => <li>{p}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. CTA -->
+  <CTA />
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: min(92svh, 62rem);
+    margin-top: calc(-1 * var(--header-h));
+    color: #fff;
+    isolation: isolate;
+    overflow: hidden;
+    background: #23324a;
+  }
+  .hero :global(picture),
+  .hero :global(.hero__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+    z-index: -2;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgba(10, 14, 24, 0.62) 0%, rgba(10, 14, 24, 0.18) 45%, rgba(10, 14, 24, 0) 70%),
+      linear-gradient(to bottom, rgba(247, 245, 241, 0.55), rgba(247, 245, 241, 0) 18%);
+  }
+  .hero__content {
+    align-self: end;
+    padding-bottom: var(--space-xl);
+    display: grid;
+    gap: var(--space-m);
+  }
+  .hero h1 {
+    max-width: 13ch;
+    font-weight: 400;
+    font-size: clamp(2.8rem, 1.6rem + 5.4vw, 6.4rem);
+    line-height: 1;
+    text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
+  }
+  .hero :focus-visible {
+    outline-color: #fff;
+  }
+  /* The header sits over the hero on the home page */
+  :global(.home .site-header:not(.is-scrolled):not(.menu-open)) {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* ---------- Practice ---------- */
+  .practice__grid {
+    display: grid;
+    gap: var(--space-l);
+  }
+  @media (min-width: 56em) {
+    .practice__grid {
+      grid-template-columns: 5fr 6fr;
+      align-items: start;
+    }
+  }
+
+  /* ---------- Work grid ---------- */
+  .work-grid {
+    display: grid;
+    gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
+    list-style: none;
+    padding: 0;
+  }
+  .work-tile a {
+    display: block;
+    text-decoration: none;
+  }
+  .work-tile__media {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-alt);
+  }
+  .work-tile__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.4s var(--ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .work-tile a:hover :global(img) {
+      transform: scale(1.03);
+    }
+  }
+  .work-tile__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-top: 0.9rem;
+  }
+  .work-tile__num {
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .work-tile__title {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .work-tile a:hover .work-tile__title {
+    font-style: italic;
+  }
+  @media (min-width: 40em) {
+    .work-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .work-tile--1 {
+      grid-column: 1 / -1;
+    }
+    .work-tile--1 .work-tile__media {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  @media (min-width: 62em) {
+    /* 2 + 3 + 2 rhythm */
+    .work-grid {
+      grid-template-columns: repeat(6, 1fr);
+      row-gap: var(--space-l);
+    }
+    .work-tile {
+      grid-column: span 2;
+    }
+    .work-tile--1,
+    .work-tile--2,
+    .work-tile--6,
+    .work-tile--7 {
+      grid-column: span 3;
+    }
+    .work-tile--1 .work-tile__media,
+    .work-tile--2 .work-tile__media,
+    .work-tile--6 .work-tile__media,
+    .work-tile--7 .work-tile__media {
+      aspect-ratio: 3 / 2;
+    }
+    .work-tile--3 .work-tile__media,
+    .work-tile--4 .work-tile__media,
+    .work-tile--5 .work-tile__media {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  /* ---------- Services ---------- */
+  .services {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    list-style: none;
+    padding: 0;
+  }
+  .service {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-m);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .service h3 {
+    font-size: var(--step-2);
+  }
+  .service p {
+    color: var(--ink-soft);
+  }
+  .service__price {
+    margin-top: auto;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    color: var(--ink) !important;
+  }
+  .service__price span {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .service .link-arrow {
+    align-self: flex-start;
+  }
+
+  /* ---------- Books ---------- */
+  .books__list {
+    display: grid;
+    gap: var(--space-xl) var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    list-style: none;
+    padding: 0;
+  }
+  .book a {
+    display: grid;
+    gap: var(--space-s);
+    text-decoration: none;
+  }
+  .book__cover {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-alt);
+  }
+  .book__cover :global(img) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 2 * var(--space-l));
+    max-height: calc(100% - 2 * var(--space-l));
+    box-shadow: 0 22px 40px -22px rgba(26, 26, 26, 0.5);
+    transition: transform 0.6s var(--ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .book a:hover .book__cover :global(img) {
+      transform: translateY(-4px);
+    }
+  }
+  .book h3 {
+    margin-top: var(--space-xs);
+  }
+  .book cite {
+    font-style: italic;
+  }
+  .book__year {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+    vertical-align: middle;
+  }
+  .book p {
+    color: var(--ink-soft);
+    max-width: 34rem;
+  }
+  .book .link-arrow {
+    justify-self: start;
+  }
+
+  /* ---------- Press ---------- */
+  .press {
+    padding-block: var(--space-l);
+    border-block: 1px solid var(--line);
+  }
+  .press__inner {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: center;
+    text-align: center;
+  }
+  .press .eyebrow {
+    margin: 0;
+  }
+  .press__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 0;
+    list-style: none;
+    padding: 0;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+  }
+  .press__list li:not(:last-child)::after {
+    content: '·';
+    margin-inline: 0.9rem;
+    color: var(--accent);
+  }
+</style>

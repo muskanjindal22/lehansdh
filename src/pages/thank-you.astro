@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Thank you" description="Your inquiry has been sent to Phillip Lehans." noindex>
+  <section class="container--narrow message">
+    <span class="eyebrow">Message sent</span>
+    <h1>Thank you. I’ll be in touch.</h1>
+    <p class="lede">
+      Your inquiry is on its way. I read every message myself and usually reply within two business days.
+    </p>
+    <div class="btn-row">
+      <a class="btn" href="/">Back to home</a>
+      <a class="btn btn--ghost" href="/#work">Browse the work</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .message {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-2xl);
+  }
+  .message .eyebrow {
+    margin: 0;
+  }
+</style>

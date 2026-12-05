@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const galleries = (await getCollection('galleries')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container--narrow message">
+    <span class="eyebrow">404</span>
+    <h1>This frame is empty.</h1>
+    <p class="lede">The page you were looking for has moved or no longer exists. Perhaps one of these instead:</p>
+    <ul role="list" class="links">
+      {galleries.map((g) => <li><a href={`/${g.id}`}>{g.data.title}</a></li>)}
+    </ul>
+    <div class="btn-row">
+      <a class="btn" href="/">Back to home</a>
+      <a class="btn btn--ghost" href="/contact">Contact</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .message {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-2xl);
+  }
+  .message .eyebrow {
+    margin: 0;
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    columns: 2 14rem;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+  }
+  .links a {
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+  }
+</style>

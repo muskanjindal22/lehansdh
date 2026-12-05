@@ -1,0 +1,48 @@
+---
+interface Props {
+  heading?: string;
+  eyebrow?: string;
+  button?: string;
+  href?: string;
+}
+const {
+  heading = 'Have a moment worth keeping?',
+  eyebrow = 'Available for commissions',
+  button = 'Start a conversation',
+  href = '/contact',
+} = Astro.props;
+---
+
+<section class="cta" aria-labelledby="cta-heading">
+  <div class="container cta__inner" data-reveal>
+    <span class="eyebrow">{eyebrow}</span>
+    <h2 id="cta-heading">{heading}</h2>
+    <a class="btn btn--light" href={href}>{button}</a>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: var(--space-2xl);
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-align: center;
+  }
+  .cta__inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+  }
+  .cta .eyebrow {
+    color: #dcdcc8; /* 5.6:1 on --accent */
+    margin: 0;
+  }
+  .cta h2 {
+    max-width: 18ch;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .cta :focus-visible {
+    outline-color: var(--accent-ink);
+  }
+</style>

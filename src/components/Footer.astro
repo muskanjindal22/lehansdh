@@ -1,0 +1,109 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+const galleries = (await getCollection('galleries')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="site-footer__logo" href="/">Phillip Lehans</a>
+      <p>{site.tagline}</p>
+    </div>
+
+    <nav aria-label="Work">
+      <h2 class="site-footer__heading">Work</h2>
+      <ul role="list">
+        {galleries.map((g) => <li><a href={`/${g.id}`}>{g.data.navLabel}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Studio">
+      <h2 class="site-footer__heading">Studio</h2>
+      <ul role="list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="site-footer__heading">Get in touch</h2>
+      <address>
+        <ul role="list">
+          <li><a href={site.phone.href}>{site.phone.display}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>
+            <a href={site.instagram.url} rel="me noopener" target="_blank">
+              Instagram {site.instagram.handle}<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        </ul>
+      </address>
+    </div>
+  </div>
+
+  <div class="container site-footer__base">
+    <p>© {year} Phillip Lehans. All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    padding-top: var(--space-xl);
+    background: var(--ink);
+    color: #e9e6e0;
+    font-size: 0.9375rem;
+  }
+  .site-footer a {
+    text-decoration: none;
+  }
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
+  .site-footer :focus-visible {
+    outline-color: #e9e6e0;
+  }
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    padding-bottom: var(--space-xl);
+  }
+  .site-footer__logo {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+  }
+  .site-footer__brand p {
+    margin-top: var(--space-xs);
+    color: #bdb8ae; /* 9:1 on --ink */
+    max-width: 18rem;
+  }
+  .site-footer__heading {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #bdb8ae;
+    margin-bottom: var(--space-xs);
+  }
+  .site-footer ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  address {
+    font-style: normal;
+  }
+  .site-footer__base {
+    padding-block: var(--space-m);
+    border-top: 1px solid #3a3936;
+    color: #bdb8ae;
+    font-size: var(--step--1);
+  }
+</style>
