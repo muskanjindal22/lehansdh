@@ -34,7 +34,7 @@ p{margin:0 0 1em;max-width:60ch;color:var(--mute)}
 .btn:hover{background:#65728c}
 :focus-visible{outline:2px solid var(--slate-l);outline-offset:3px}
 /* header + hero */
-.hero{position:relative;min-height:min(100svh,880px);display:flex;flex-direction:column;isolation:isolate}
+.hero{position:relative;min-height:min(100svh,880px);display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 40%;z-index:-2}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(20,21,25,.88) 0%,rgba(20,21,25,.55) 45%,rgba(20,21,25,.15) 100%),linear-gradient(0deg,rgba(28,29,33,1) 0%,rgba(28,29,33,0) 30%)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:96px}
@@ -53,10 +53,25 @@ nav a:hover{color:var(--slate-l)}
 .hero .copy>div{max-width:560px}
 .hero p{color:#d6d5d3;font-size:17px;margin-top:22px}
 .hero .btn{margin-top:14px}
+header{position:fixed;top:0;left:0;right:0;z-index:30;transition:background .35s,box-shadow .35s}
+header.solid{background:rgba(23,24,27,.94);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+header.solid .wrap{min-height:76px}
+header .wrap{transition:min-height .35s}
+.hero .copy{padding-top:150px}
+.hero>img{animation:kb 22s ease-out both}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+.cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:grid;justify-items:center;gap:10px;font:500 11px var(--gill);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);text-decoration:none}
+.cue i{width:1px;height:44px;background:linear-gradient(var(--slate-l),transparent)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:34px;font-size:13px;color:#c9c8c6}
+.hero .meta b{font:400 22px var(--serif);color:#fff;display:block}
 /* intro */
 .intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,72px);align-items:center}
 .squares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.squares img{aspect-ratio:1;object-fit:cover;width:100%}
+.squares figure{margin:0}
+.squares img{aspect-ratio:3/4;object-fit:cover;width:100%;transition:transform .8s}
+.squares figure:nth-child(2){transform:translateY(36px)}
+.squares figcaption{font-size:12px;letter-spacing:.08em;color:var(--mute);margin-top:10px}
+.squares figure:hover img{transform:scale(1.03)}
 /* photo band */
 .pband{position:relative;isolation:isolate;background:#2b2c31}
 .pband>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.28;filter:grayscale(1)}
@@ -69,10 +84,30 @@ nav a:hover{color:var(--slate-l)}
 /* rows */
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,90px);align-items:center;padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
-.row img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.row .ph{position:relative;margin:0}
+.row .ph::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:1px solid var(--slate);z-index:-1}
+.row.flip .ph::before{inset:18px 18px -18px -18px}
+.row .ph div{overflow:hidden}
+.row img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform 1s}
+.row:hover img{transform:scale(1.04)}
+#services .wrap{isolation:isolate}
 .row.flip .txt{order:2}
 .row ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;color:var(--ink);font-size:15px}
 .row li::before{content:"";display:inline-block;width:14px;height:1px;background:var(--slate-l);vertical-align:middle;margin-right:12px}
+/* names band */
+.names{border-block:1px solid var(--line);padding-block:clamp(36px,5vw,56px);text-align:center}
+.names .lbl{margin-bottom:22px}
+.names div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px clamp(22px,4vw,54px);font:italic 400 clamp(18px,2vw,26px)/1.3 var(--serif);color:#d9d7d3}
+.names div+div{margin-top:14px;font:500 13px var(--gill);font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+/* exhibitions */
+.ex{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(30px,5vw,80px);align-items:start}
+.ex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.ex li{border-top:1px solid var(--line);padding:20px 0;display:flex;justify-content:space-between;gap:16px;font:400 19px var(--serif)}
+.ex li span{font:13px var(--gill);color:var(--mute);white-space:nowrap;padding-top:4px}
+/* strip */
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.strip img{aspect-ratio:1;object-fit:cover;width:100%;filter:brightness(.7) grayscale(.3);transition:filter .5s}
+.strip a:hover img{filter:none}
 /* portfolio */
 .pf{background:var(--panel)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:clamp(30px,4vw,50px)}
@@ -129,13 +164,18 @@ footer ul a{text-decoration:none}
 @media(max-width:960px){
 nav>ul>li:not(.k){display:none}
 .menu{display:inline-flex;align-items:center}
-nav.open>ul{position:absolute;top:96px;left:0;right:0;background:var(--panel);flex-direction:column;align-items:stretch;padding:14px max(5vw,16px) 24px;gap:0;z-index:10}
+nav.open>ul{position:fixed;top:76px;left:0;right:0;background:var(--panel);flex-direction:column;align-items:stretch;padding:14px max(5vw,16px) 24px;gap:0;z-index:10}
 nav.open>ul>li{display:block}
 nav.open .drop>ul{position:static;display:flex;padding:0 0 0 14px;background:none}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile.wide{grid-column:auto;aspect-ratio:4/5}
 }
 @media(max-width:760px){
+.ex{grid-template-columns:minmax(0,1fr)}.ex ul{grid-template-columns:minmax(0,1fr)}
+.strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.squares figure:nth-child(2){transform:translateY(20px)}
+.row .ph::before{inset:12px -10px -12px 10px}.row.flip .ph::before{inset:12px -10px -12px 10px}
+.cue{display:none}
 .intro,.pband .wrap,.row,.cgrid{grid-template-columns:minmax(0,1fr)}
 .row.flip .txt{order:0}
 .shelf{grid-template-columns:minmax(0,1fr)}
@@ -149,7 +189,7 @@ nav.open .drop>ul{position:static;display:flex;padding:0 0 0 14px;background:non
 .squares{gap:8px}
 form{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero>img{animation:none}*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -177,12 +217,14 @@ form{grid-template-columns:minmax(0,1fr)}
       <h1>Portraits, weddings and fine art, made to last</h1>
       <p>Over 30 years photographing people, places and brands across New York City, the Hamptons and on assignment worldwide.</p>
       <a class="btn" href="#portfolio">View work</a>
+      <div class="meta"><span><b>30+ years</b>in the profession</span><span><b>3 books</b>published and featured</span><span><b>New York</b>and worldwide</span></div>
     </div>
   </div>
+  <a class="cue" href="#welcome-s">Scroll<i></i></a>
 </section>
 
 <main>
-<section class="band" aria-labelledby="welcome">
+<section class="band" id="welcome-s" aria-labelledby="welcome">
   <div class="wrap intro">
     <div>
       <span class="lbl">Phillip Lehans Photography</span>
@@ -190,9 +232,9 @@ form{grid-template-columns:minmax(0,1fr)}
       <a class="more" href="#about">See more details</a>
     </div>
     <div class="squares">
-      <img src="img/studio-portrait-seated.jpg" alt="Studio portrait of a woman seated on a wooden chair.">
-      <img src="img/wedding-party-steps.jpg" alt="Bride and wedding party on church steps." style="object-position:30% 50%">
-      <img src="img/village-beaches-2020-03.jpg" alt="Long-exposure seascape with rocks in misty blue water.">
+      <figure><img src="img/studio-portrait-seated.jpg" alt="Studio portrait of a woman seated on a wooden chair."><figcaption>Portrait</figcaption></figure>
+      <figure><img src="img/wedding-party-steps.jpg" alt="Bride and wedding party on church steps." style="object-position:30% 50%"><figcaption>Wedding</figcaption></figure>
+      <figure><img src="img/village-beaches-2020-03.jpg" alt="Long-exposure seascape with rocks in misty blue water."><figcaption>Fine art</figcaption></figure>
     </div>
   </div>
 </section>
@@ -207,7 +249,6 @@ form{grid-template-columns:minmax(0,1fr)}
       <p>Phillip Lehans is an artist, photographer and cinematographer with a background in portraiture, fine art and photojournalism. Born in Boston, he graduated from the University of Massachusetts-Amherst and the Hallmark Institute of Photography.</p>
       <p>He is the author of <em>Village Beaches</em> and <em>These Hamptons</em>, with his work featured in the book <em>Story Trees</em>. His photography has appeared in various publications including New York Times Style, Vogue, Vanity Fair, Travel + Leisure and Architectural Digest and has photographed for brands including YSL, Marc Jacobs, Veuve Clicquot, Native and Arhaus.</p>
       <p>With an exhibition history including installations and solo shows in Sag Harbor, NY, the Massachusetts State House, the Worcester Art Museum and Guild Hall, he is also a frequent collaborator on documentaries and independent films.</p>
-      <div class="press" aria-label="Publications"><span>NYT Style</span><span>Vogue</span><span>Vanity Fair</span><span>Travel + Leisure</span><span>Architectural Digest</span></div>
     </div>
   </div>
 </section>
@@ -217,21 +258,27 @@ form{grid-template-columns:minmax(0,1fr)}
     <div class="head"><div><span class="lbl">Services</span><h2>Commissions</h2></div><p>Portrait, event, wedding and commercial work in New York and worldwide.</p></div>
     <div class="row">
       <div class="txt"><span class="lbl">Portrait &amp; People</span><h3>Portrait sessions</h3><p style="margin-top:14px">Individual, family and editorial portraits, in the studio or on location across New York.</p><a class="more" href="#contact" data-t="Portrait">See more details</a></div>
-      <img src="img/portrait-session.jpg" alt="Portrait of a young man in a blue shirt, hands clasped." style="object-position:50% 25%">
+      <figure class="ph"><div><img src="img/portrait-session.jpg" alt="Portrait of a young man in a blue shirt, hands clasped." style="object-position:50% 25%"></div></figure>
     </div>
     <div class="row flip">
       <div class="txt"><span class="lbl">Wedding &amp; Engagement</span><h3>Weddings and engagements</h3><p style="margin-top:14px">A documentary eye with editorial care for light and the quiet details of the day.</p><a class="more" href="#contact" data-t="Wedding">See more details</a></div>
-      <img src="img/wedding-party-steps.jpg" alt="Bride and wedding party descending church steps in sunlight.">
+      <figure class="ph"><div><img src="img/wedding-party-steps.jpg" alt="Bride and wedding party descending church steps in sunlight."></div></figure>
     </div>
     <div class="row">
       <div class="txt"><span class="lbl">Lifestyle &amp; Events</span><h3>Events and celebrations</h3><p style="margin-top:14px">Private celebrations, galas, launches and performances, from Manhattan to the East End.</p><a class="more" href="#contact" data-t="Event">See more details</a></div>
-      <img src="img/beach-celebration-surfboard.jpg" alt="Women in yellow dresses holding a surfboard overhead on a beach.">
+      <figure class="ph"><div><img src="img/beach-celebration-surfboard.jpg" alt="Women in yellow dresses holding a surfboard overhead on a beach."></div></figure>
     </div>
     <div class="row flip">
       <div class="txt"><span class="lbl">Brands &amp; Business</span><h3>Commercial and editorial</h3><p style="margin-top:14px">Brand campaigns, product, interiors and architecture for global brands including YSL, Marc Jacobs, Veuve Clicquot, Native and Arhaus.</p><a class="more" href="#contact" data-t="Commercial">See more details</a></div>
-      <img src="img/fragrance-still-life.jpg" alt="YSL fragrance bottles in a still life with hard shadows.">
+      <figure class="ph"><div><img src="img/fragrance-still-life.jpg" alt="YSL fragrance bottles in a still life with hard shadows."></div></figure>
     </div>
   </div>
+</section>
+
+<section class="names" aria-label="Publications and clients">
+  <div class="wrap"><span class="lbl">Published in and photographed for</span>
+  <div><span>The New York Times Style</span><span>Vogue</span><span>Vanity Fair</span><span>Travel + Leisure</span><span>Architectural Digest</span></div>
+  <div><span>YSL</span><span>Marc Jacobs</span><span>Veuve Clicquot</span><span>Native</span><span>Arhaus</span></div></div>
 </section>
 
 <section class="band pf" id="portfolio">
@@ -247,8 +294,20 @@ form{grid-template-columns:minmax(0,1fr)}
     <div class="shelf" id="shelf"></div>
     <div class="row" style="margin-top:clamp(40px,6vw,80px);border-top:1px solid var(--line)">
       <div class="txt"><span class="lbl">Fine art</span><h3>Open, limited and single editions</h3><p style="margin-top:14px">Artwork is available in open series, limited edition and single edition pieces. Please use the contact page to request more information on available works.</p><a class="more" href="#contact" data-t="Fine art">Request available works</a></div>
-      <img src="img/village-beaches-2020-05.jpg" alt="Pinhole seascape of a quiet beach under a pastel evening sky.">
+      <figure class="ph"><div><img src="img/village-beaches-2020-05.jpg" alt="Pinhole seascape of a quiet beach under a pastel evening sky."></div></figure>
     </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="exh" style="padding-top:0">
+  <div class="wrap ex">
+    <div><span class="lbl">Exhibitions</span><h2 id="exh">Installations and solo shows</h2></div>
+    <ul>
+      <li>Sag Harbor <span>New York</span></li>
+      <li>Guild Hall <span>East Hampton, NY</span></li>
+      <li>Massachusetts State House <span>Boston, MA</span></li>
+      <li>Worcester Art Museum <span>Worcester, MA</span></li>
+    </ul>
   </div>
 </section>
 
@@ -284,6 +343,14 @@ form{grid-template-columns:minmax(0,1fr)}
 </section>
 </main>
 
+<div class="strip" aria-label="More work">
+  <a href="#portfolio"><img src="img/mural-portrait.jpg" alt="Lifestyle portrait against a colourful mural."></a>
+  <a href="#portfolio"><img src="img/village-beaches-2020-07.jpg" alt="Black and white long exposure of rocks and sea."></a>
+  <a href="#portfolio"><img src="img/character-portrait-2024.jpg" alt="Bearded man seated against a weathered barn wall."></a>
+  <a href="#portfolio"><img src="img/jewish-center-east-hampton.jpg" alt="Timber garden pavilion in East Hampton."></a>
+  <a href="#portfolio"><img src="img/wyclef-jean.jpg" alt="Wyclef Jean performing live."></a>
+  <a href="#portfolio"><img src="img/marc-jacobs-for-vogue.jpg" alt="Woman seated in a lilac car, Marc Jacobs for Vogue."></a>
+</div>
 <footer>
   <div class="wrap">
     <a class="logo" href="#top"><b>PHILLIP LEHANS</b><small>PHOTOGRAPHY</small></a>
@@ -319,6 +386,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-t]');if(t)$('#f-type').value=t.dataset.t;
   if(e.target.closest('#nav a'))$('#nav').classList.remove('open');
 });
+const hd=document.querySelector('header');const onS=()=>hd.classList.toggle('solid',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
 $('#mb').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#mb').setAttribute('aria-expanded',o)});
 $('#form').addEventListener('submit',e=>{
   e.preventDefault();
